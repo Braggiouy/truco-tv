@@ -1,6 +1,7 @@
 #root {
   min-height: 100dvh;
   display: grid;
+  grid-template-rows: 1fr auto;
   padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
 }
 
@@ -43,14 +44,8 @@
   text-align: center;
 }
 
-.credit {
-  color: var(--muted);
-  font-size: 0.875rem;
+.footer {
   text-align: center;
-}
-
-.credit a {
-  color: inherit;
 }
 
 .notice {

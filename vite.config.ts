@@ -2,6 +2,7 @@ import { networkInterfaces } from 'node:os'
 import { cloudflare } from '@cloudflare/vite-plugin'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { version } from './package.json'
 
 const PORT = 5173
 
@@ -15,7 +16,10 @@ function lanOrigin() {
 
 export default defineConfig(({ command }) => ({
   plugins: [react(), cloudflare()],
-  define: { __LAN_ORIGIN__: JSON.stringify(command === 'serve' ? lanOrigin() : null) },
+  define: {
+    __APP_VERSION__: JSON.stringify(version),
+    __LAN_ORIGIN__: JSON.stringify(command === 'serve' ? lanOrigin() : null),
+  },
   server: { host: true, port: PORT, strictPort: true },
   environments: {
     client: { build: { rollupOptions: { input: { phone: 'index.html', tv: 'tv.html', solo: 'solo.html' } } } },

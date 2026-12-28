@@ -2,6 +2,7 @@ import qrcode from 'qrcode-generator'
 import { useMemo } from 'react'
 import type { TableView } from '../engine/view'
 import type { ClientMessage, RoomView } from '../protocol'
+import { Footer } from '../client/Footer'
 import { RulesPicker } from '../table/RulesPicker'
 import { FocusButton, remoteKit } from './remoteKit'
 
@@ -46,6 +47,7 @@ export function Lobby({ code, room, send }: Props) {
           ))}
         </ul>
       </section>
+      <Footer />
     </main>
   )
 }
