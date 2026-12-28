@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Variant } from '../engine/rules'
+import { Flag } from './Flag'
 
 const Mate = ({ gourd, band }: { gourd: string; band: string }) => (
   <>
@@ -18,8 +19,9 @@ const Termo = (
   <>
     <path d="M33 30H67V90Q67 96 61 96H39Q33 96 33 90Z" fill="#8d99a3" />
     <path d="M39 34H46V90H39Z" fill="#c3ccd3" />
-    <path d="M33 50H67V68H33Z" fill="#5aa9dd" />
-    <path d="M33 56H67V62H33Z" fill="#fff" />
+    <g transform="translate(33 46) scale(0.378)">
+      <Flag variant="uruguayo" />
+    </g>
     <path d="M37 30V22H63V30Z" fill="#59636c" />
     <path d="M40 22V8Q40 4 44 4H56Q60 4 60 8V22Z" fill="#2c343b" />
     <path d="M67 38Q84 40 82 60T67 80" stroke="#59636c" strokeWidth="6" fill="none" />
