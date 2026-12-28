@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useRoom } from '../client/useRoom'
 import type { TableView } from '../engine/view'
 import { Lobby } from './Lobby'
-import { remoteKit } from './remoteKit'
+import { exitApp, useBackKey } from './platform'
+import { FocusButton, remoteKit } from './remoteKit'
 import { MatchEnd } from '../table/MatchEnd'
 import { Table } from '../table/Table'
 
@@ -36,6 +37,11 @@ const Preparing = () => <p className="preparing">Preparando la mesa…</p>
 
 function Room({ code, onMissing }: { code: string; onMissing: () => void }) {
   const { room, rejection, send } = useRoom<TableView>(code, { type: 'watch' })
+  const [isLeaving, setIsLeaving] = useState(false)
+  const isPlaying = room?.match?.winner === null
+
+  // Leaving loses the table, so in the middle of a match it asks first.
+  useBackKey(useCallback(() => (isPlaying ? setIsLeaving((isLeaving) => !isLeaving) : exitApp()), [isPlaying]))
 
   useEffect(() => {
     if (rejection) onMissing()
@@ -55,6 +61,17 @@ function Room({ code, onMissing }: { code: string; onMissing: () => void }) {
             onChangeRules={() => send({ type: 'lobby' })}
             kit={remoteKit}
           />
+        )}
+        {isPlaying && isLeaving && (
+          <div className="match-end" role="dialog" aria-label="Salir del juego">
+            <h1>¿Dejan la partida?</h1>
+            <div>
+              <FocusButton autoFocus onPress={() => setIsLeaving(false)}>
+                Seguir jugando
+              </FocusButton>
+              <FocusButton onPress={exitApp}>Salir</FocusButton>
+            </div>
+          </div>
         )}
       </Table>
     </main>

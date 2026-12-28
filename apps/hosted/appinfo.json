@@ -1,0 +1,13 @@
+{
+  "id": "dev.braggio.truco",
+  "version": "1.0.0",
+  "vendor": "Braggio",
+  "type": "web",
+  "main": "index.html",
+  "title": "Truco",
+  "icon": "icon-80.png",
+  "largeIcon": "icon-130.png",
+  "bgColor": "#123a5e",
+  "iconColor": "#123a5e",
+  "disableBackHistoryAPI": true
+}

@@ -50,9 +50,12 @@ export function offerName(action: Action, hand: PublicHand): string {
 /** For the table: what the player has just said. */
 export const spokenName = (action: Action, hand: PublicHand) => `¡${actionName(action, hand.stake + 1)}!`
 
+/** Array.at is missing from older TVs. */
+const last = <T>(items: T[]): T | undefined => items[items.length - 1]
+
 /** The call waiting for an answer, if any. */
 export function pendingCall({ flor, envido, truco, stake }: PublicHand): string | null {
-  if (flor) return CALLS[flor.bids.at(-1) ?? 'flor']
-  if (envido) return CALLS[envido.calls.at(-1)!]
+  if (flor) return CALLS[last(flor.bids) ?? 'flor']
+  if (envido) return CALLS[last(envido.calls)!]
   return truco && trucoCall(stake + 1)
 }

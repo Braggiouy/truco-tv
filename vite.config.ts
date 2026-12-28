@@ -14,6 +14,9 @@ function lanOrigin() {
   return address ? `http://${address.address}:${PORT}` : null
 }
 
+/** The browser inside 2020 LG and Samsung TVs. */
+const OLDEST_BROWSER = 'chrome68'
+
 export default defineConfig(({ command }) => ({
   plugins: [react(), cloudflare()],
   define: {
@@ -22,6 +25,6 @@ export default defineConfig(({ command }) => ({
   },
   server: { host: true, port: PORT, strictPort: true },
   environments: {
-    client: { build: { rollupOptions: { input: { phone: 'index.html', tv: 'tv.html', solo: 'solo.html' } } } },
+    client: { build: { target: OLDEST_BROWSER, rollupOptions: { input: { phone: 'index.html', tv: 'tv.html', solo: 'solo.html' } } } },
   },
 }))

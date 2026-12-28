@@ -23,7 +23,7 @@
 - [x] Rooms, phone page and TV page, playable 1v1 in a browser, with reconnection and rematch
 - [x] One player against the machine, on the TV or in a browser
 - [x] 2v2, with partners facing each other
-- [ ] Hosted apps for Samsung (Tizen), LG (webOS) and Android TV: a small package whose `index.html` opens the deployed site, so updates need no reinstall
+- [x] Hosted apps for Samsung, LG and Android TV (tried on an Android TV emulator, not on a real set yet)
 - [ ] Better card art, sound
 
 ## How it fits together
@@ -36,6 +36,8 @@
 | `src/phone` | React page opened by scanning the TV's QR code. No app to install |
 | `src/solo` | The browser version against the machine. It runs entirely in the page |
 | `src/table` | The table and menus that the TV and the browser version share |
+| `apps/hosted` | The Samsung and LG app: a first page that opens the deployed site |
+| `apps/android` | The Android TV app: the same first page in a WebView |
 | `src/client` | What every page shares: cards, your hand, texts and the connection to the room |
 
 The server sends each screen only what it may see: `tableView` for the TV, `playerView` for a phone.
@@ -49,6 +51,29 @@ The rules we play, and the ones still open, are in [docs/rules.md](docs/rules.md
 Open <https://truco-tv.bruno-aggierni.workers.dev/tv> on the big screen and scan the QR code with two or four phones. They can be on any Wi-Fi or on mobile data.
 
 On your own? Choose "Contra la máquina" on the TV and play with one phone, or open <https://truco-tv.bruno-aggierni.workers.dev/solo> in any browser.
+
+## Install it on a TV
+
+The apps only open the deployed site, so a new version of the game needs no reinstall. They work on TVs from 2020 on.
+
+| TV | What to install |
+|---|---|
+| Samsung (Tizen) | The `apps/hosted` folder, signed with your certificate |
+| LG (webOS) | The `apps/hosted` folder |
+| Android TV | `cd apps/android && ./gradlew assembleDebug`, then `app/build/outputs/apk/debug/app-debug.apk` |
+
+The TV needs developer mode. [CTV Bridge](https://github.com/Braggiouy/ctv-bridge) installs all three. From the command line:
+
+```bash
+# Samsung
+tizen package -t wgt -s <certificate profile> -- apps/hosted
+tizen install -n Truco.wgt -t <tv> -- apps/hosted
+# LG
+ares-package apps/hosted
+ares-install -d <tv> dev.braggio.truco_1.0.0_all.ipk
+# Android TV
+adb install -r apps/android/app/build/outputs/apk/debug/app-debug.apk
+```
 
 ## Run it at home
 

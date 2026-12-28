@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es-UY">
+  <head>
+    <meta charset="utf-8" />
+    <title>Truco</title>
+    <style>
+      html { height: 100%; background: #123a5e; color: #f4f7fa; font: 2.2vw sans-serif; }
+      body { margin: 0; padding-top: 45vh; text-align: center; }
+    </style>
+    <!-- Only exists on Samsung. Keeps the screensaver off: nobody touches the remote during a match. -->
+    <script src="$WEBAPIS/webapis/webapis.js"></script>
+  </head>
+  <body>
+    Preparando la mesa…
+    <script>
+      // Runs as is on every TV, so it sticks to old JavaScript.
+      var GAME_URL = 'https://truco-tv.bruno-aggierni.workers.dev/tv';
+      var BACK_KEYS = [10009, 461]; // Samsung, LG
+
+      /** A TV may open the app before it is online. */
+      function openGame() {
+        fetch(GAME_URL, { mode: 'no-cors' }).then(
+          function () { location.replace(GAME_URL); },
+          function () { setTimeout(openGame, 3000); }
+        );
+      }
+
+      document.addEventListener('keydown', function (event) {
+        if (BACK_KEYS.indexOf(event.keyCode) < 0) return;
+        if (window.tizen) tizen.application.getCurrentApplication().exit();
+        else window.close();
+      });
+
+      try {
+        webapis.appcommon.setScreenSaver(webapis.appcommon.AppCommonScreenSaverState.SCREEN_SAVER_OFF);
+      } catch (error) {
+        console.log('No Samsung screensaver to turn off');
+      }
+
+      openGame();
+    </script>
+  </body>
+</html>
