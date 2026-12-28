@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Variant } from '../engine/rules'
+import { Flag, SunOfMay } from './Flag'
 import './scene.css'
 
 const range = (count: number) => Array.from({ length: count }, (_, i) => i)
@@ -35,19 +36,16 @@ const Windows = ({ x, y, columns, rows, color }: Record<'x' | 'y' | 'columns' | 
   </g>
 )
 
-/** The sun of the flags: straight and wavy rays in turns. */
-const SunOfMay = () => (
-  <g transform={at(1590, 190)}>
-    {range(16).map((i) => (
-      <path
-        key={i}
-        d={i % 2 ? 'M-9-80Q6-100-5-118T0-150Q12-118 5-104T9-80Z' : 'M-11-80L0-158L11-80Z'}
-        fill="#f6b52e"
-        transform={`rotate(${i * 22.5})`}
-      />
-    ))}
-    <circle r="80" fill="#fccb45" stroke="#e59a1c" strokeWidth="5" />
-    <path d="M-34-14H-14M14-14H34M0-8V14M-20 32Q0 46 20 32" stroke="#b86d10" strokeWidth="6" fill="none" strokeLinecap="round" />
+/** A flagpole standing on that spot, with the flag at the top. */
+const Flagpole = ({ x, y, variant }: { x: number; y: number; variant: Variant }) => (
+  <g transform={at(x, y)}>
+    <path d="M0 0V-820" stroke="#e8ecef" strokeWidth="9" />
+    <path d="M3 0V-820" stroke="#a9b4bd" strokeWidth="3" />
+    <circle cy="-826" r="9" fill="#f6c033" />
+    <g transform="translate(5 -812) skewY(4) scale(2.1)">
+      <Flag variant={variant} />
+      <path d="M22 0H36V60H22ZM62 0H76V60H62Z" fill="#10263a" opacity="0.1" />
+    </g>
   </g>
 )
 
@@ -107,9 +105,9 @@ const POCITOS = [
 const Uruguay = (
   <>
     <Sky id="sky-uy" colors={['#5fb4e2', '#a9dbf0', '#fdeac2']} />
-    <SunOfMay />
+    <SunOfMay transform={at(640, 200)} />
     <g fill="#fff" opacity="0.85">
-      <path d="M560 170a34 34 0 0 1 60-24a44 44 0 0 1 82 8a28 28 0 0 1 12 54H574a24 24 0 0 1-14-38Z" />
+      <path transform={at(120, 130)} d="M560 170a34 34 0 0 1 60-24a44 44 0 0 1 82 8a28 28 0 0 1 12 54H574a24 24 0 0 1-14-38Z" />
       <path d="M1290 110a26 26 0 0 1 46-18a34 34 0 0 1 62 6a22 22 0 0 1 8 42H1300a18 18 0 0 1-10-30Z" />
     </g>
     {POCITOS.map(([x, height, color]) => (
@@ -119,6 +117,7 @@ const Uruguay = (
       </g>
     ))}
     <PalacioSalvo />
+    <Flagpole x={1560} y={850} variant="uruguayo" />
     <rect y="655" width="1920" height="170" fill="#4f97bd" />
     <path
       d="M40 700h120M300 735h160M620 695h110M900 740h140M1250 705h120M1480 740h170M1720 700h130M120 775h150M1560 785h120"
@@ -232,17 +231,6 @@ const Bandoneon = () => (
 const Argentina = (
   <>
     <Sky id="sky-ar" colors={['#5d9fd6', '#b9d9ee', '#fbd3a6']} />
-    <g>
-      {range(25).map((i) => (
-        <path
-          key={i}
-          d="M-26 0H26L0 56Z"
-          fill={i % 2 ? '#ffffff' : '#74acdf'}
-          transform={at(i * 80, 34 + Math.sin((i / 24) * Math.PI) * 40)}
-        />
-      ))}
-      <path d="M0 34Q960 114 1920 34" stroke="#40566b" strokeWidth="4" fill="none" />
-    </g>
     <g fill="#9fb2c6">
       <path d="M1380 800V430H1480V480H1560V800ZM1700 800V400H1790V800Z" />
       <path d="M520 800V470H640V520H760V800Z" />
@@ -263,6 +251,7 @@ const Argentina = (
       strokeWidth="6"
       fill="none"
     />
+    <Flagpole x={1560} y={850} variant="argentino" />
     <Jacaranda x={1440} y={850} />
     <StreetLamp x={1545} y={870} />
     <Bandoneon />
