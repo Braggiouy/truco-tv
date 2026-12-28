@@ -5,7 +5,7 @@ import { card, matchWith, seededRandom } from './testing'
 import { playerView, tableView } from './view'
 
 const ENVIDO_CALLS = ['envido', 'real-envido', 'falta-envido']
-const FLOR_BIDS = ['contraflor', 'con-flor-envido', 'contraflor-al-resto']
+const FLOR_BIDS = ['con-flor-envido', 'contraflor-al-resto']
 
 function toAction(code: string): Action {
   if (/^\d/.test(code)) return { type: 'card', card: card(code) }
@@ -131,11 +131,12 @@ describe('envido', () => {
 })
 
 describe('flor', () => {
+  const withFlor = (hands: string[]) => matchWith(hands, { variant: 'uruguayo', muestra: '7b' })
   const ONE_FLOR = ['7e 6e 5e', '3c 3o 4b']
   const TWO_FLORES = ['7e 6e 5e', '3c 4c 5c'] // 38 against 32
 
   it('must be sung before playing, for 3 points, and closes the envido', () => {
-    const state = matchWith(ONE_FLOR)
+    const state = withFlor(ONE_FLOR)
     expect(options(state, 0)).toEqual(['flor'])
     const sung = play(state, '0:flor')
     expect(sung.scores).toEqual([3, 0])
@@ -143,28 +144,16 @@ describe('flor', () => {
   })
 
   it('cancels an envido, then goes back to a pending truco', () => {
-    const state = play(matchWith([...ONE_FLOR].reverse()), '0:truco')
+    const state = play(withFlor([...ONE_FLOR].reverse()), '0:truco')
     expect(options(state, 1)).toEqual(['flor'])
     expect(options(play(state, '1:flor'), 1)).toEqual(['quiero', 'no-quiero', 'truco'])
-    const envido = play(matchWith([...ONE_FLOR].reverse()), '0:envido 1:flor')
+    const envido = play(withFlor([...ONE_FLOR].reverse()), '0:envido 1:flor')
     expect(envido.scores).toEqual([0, 3])
     expect(options(envido, 0)).toContain('card')
   })
 
   it('still counts for the rival of a player who goes to the mazo', () => {
-    expect(play(matchWith([...ONE_FLOR].reverse()), '0:mazo').scores).toEqual([0, 4])
-  })
-
-  it.each([
-    ['1:no-quiero', [4, 0]],
-    ['1:contraflor 0:quiero', [6, 0]],
-    ['1:contraflor 0:no-quiero', [0, 4]],
-    ['1:contraflor 0:contraflor-al-resto 1:no-quiero', [6, 0]],
-    ['1:contraflor-al-resto 0:quiero', [30, 0]],
-  ])('Argentina: %s', (steps, scores) => {
-    const state = play(matchWith(TWO_FLORES), '0:flor')
-    expect(options(state, 1)).not.toContain('quiero')
-    expect(play(state, steps).scores).toEqual(scores)
+    expect(play(withFlor([...ONE_FLOR].reverse()), '0:mazo').scores).toEqual([0, 4])
   })
 
   it.each([
@@ -174,14 +163,20 @@ describe('flor', () => {
     ['1:con-flor-envido 0:no-quiero', [0, 3]],
     ['1:con-flor-envido 0:contraflor-al-resto 1:no-quiero', [5, 0]],
     ['1:contraflor-al-resto 0:quiero', [30, 0]],
-  ])('Uruguay: %s', (steps, scores) => {
-    const state = play(matchWith(TWO_FLORES, { variant: 'uruguayo', muestra: '7b' }), '0:flor')
+  ])('flor against flor: %s', (steps, scores) => {
+    const state = play(withFlor(TWO_FLORES), '0:flor')
     expect(play(state, steps).scores).toEqual(scores)
   })
 
   it('counts a flor for each partner', () => {
-    const state = play(matchWith(['7e 6e 5e', '3c 3o 4b', '1c 4c 5c', '1b 6o 7o']), '0:flor')
+    const state = play(withFlor(['7e 6e 5e', '3c 3o 4b', '1c 4c 5c', '1b 6o 7o']), '0:flor')
     expect(state.scores).toEqual([6, 0])
+  })
+
+  it('is not part of the Argentinian version', () => {
+    const state = matchWith(ONE_FLOR)
+    expect(options(state, 0)).toContain('card')
+    expect(options(state, 0)).not.toContain('flor')
   })
 })
 
@@ -199,12 +194,11 @@ it('rejects moves out of turn and cards not held', () => {
 
 describe('random matches', () => {
   const configs: MatchConfig[] = ([2, 4] as const).flatMap((players) => [
-    { variant: 'argentino', players, target: 15, flor: false },
-    { variant: 'argentino', players, target: 30, flor: true },
-    { variant: 'uruguayo', players, target: 40, flor: true },
+    { variant: 'argentino', players, target: 15 },
+    { variant: 'uruguayo', players, target: 40 },
   ])
 
-  it.each(configs)('$variant, $players players, flor $flor: always finish and never leak a card', (config) => {
+  it.each(configs)('$variant, $players players: always finish and never leak a card', (config) => {
     for (let seed = 0; seed < 150; seed++) {
       const random = seededRandom(seed)
       let state = createMatch(config, random)

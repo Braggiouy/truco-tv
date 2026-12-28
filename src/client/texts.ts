@@ -12,7 +12,6 @@ const CALLS: Record<EnvidoCall | FlorBid | 'flor' | 'quiero' | 'no-quiero' | 'ma
   envido: 'Envido',
   'real-envido': 'Real envido',
   'falta-envido': 'Falta envido',
-  contraflor: 'Contraflor',
   'con-flor-envido': 'Con flor envido',
   'contraflor-al-resto': 'Contraflor al resto',
   flor: 'Flor',

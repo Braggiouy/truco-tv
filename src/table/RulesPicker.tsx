@@ -12,8 +12,8 @@ interface Props {
 }
 
 export function RulesPicker({ config, onChange, kit, withPlayers = false }: Props) {
-  const { variant, players, target, flor } = config
-  const { targets, florIsOptional } = VARIANTS[variant]
+  const { variant, players, target } = config
+  const { targets } = VARIANTS[variant]
   return (
     <div className="options">
       <Choice
@@ -21,9 +21,7 @@ export function RulesPicker({ config, onChange, kit, withPlayers = false }: Prop
         options={Object.keys(VARIANT_NAMES) as Variant[]}
         selected={variant}
         nameOf={(option) => VARIANT_NAMES[option]}
-        onSelect={(variant) =>
-          onChange({ ...config, variant, target: 30, flor: !VARIANTS[variant].florIsOptional })
-        }
+        onSelect={(variant) => onChange({ ...config, variant, target: 30 })}
         kit={kit}
         autoFocus
       />
@@ -45,16 +43,6 @@ export function RulesPicker({ config, onChange, kit, withPlayers = false }: Prop
         onSelect={(target) => onChange({ ...config, target })}
         kit={kit}
       />
-      {florIsOptional && (
-        <Choice
-          label="Flor"
-          options={[false, true]}
-          selected={flor}
-          nameOf={(option) => (option ? 'Con flor' : 'Sin flor')}
-          onSelect={(flor) => onChange({ ...config, flor })}
-          kit={kit}
-        />
-      )}
     </div>
   )
 }

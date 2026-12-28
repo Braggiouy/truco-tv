@@ -39,8 +39,7 @@ async function playFirstCard(page: Page) {
 
 async function startWithoutFlor(tv: Page) {
   await button(tv, 'Argentino').click()
-  await button(tv, 'Sin flor').click()
-  await expect(button(tv, 'Sin flor')).toHaveAttribute('aria-pressed', 'true')
+  await expect(button(tv, 'Argentino')).toHaveAttribute('aria-pressed', 'true')
   await button(tv, 'Empezar').click()
 }
 

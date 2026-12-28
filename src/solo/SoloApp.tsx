@@ -16,7 +16,7 @@ const BOT_NAME = 'Tito'
 
 export function SoloApp() {
   const [player, setPlayer] = useState(loadPlayer)
-  const [config, setConfig] = useState<MatchConfig>({ variant: 'uruguayo', players: 2, target: 30, flor: true })
+  const [config, setConfig] = useState<MatchConfig>({ variant: 'uruguayo', players: 2, target: 30 })
   const { match, version, start, play, leave } = useSoloMatch()
 
   if (!match) {

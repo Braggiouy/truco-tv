@@ -30,16 +30,15 @@ function playMatch(config: MatchConfig, players: Player[], seed: number) {
 }
 
 const CONFIGS: MatchConfig[] = [
-  { variant: 'argentino', players: 2, target: 15, flor: false },
-  { variant: 'argentino', players: 2, target: 15, flor: true },
-  { variant: 'uruguayo', players: 2, target: 30, flor: true },
+  { variant: 'argentino', players: 2, target: 15 },
+  { variant: 'uruguayo', players: 2, target: 30 },
 ]
 
 const MATCHES = 12
 
 describe('bot', () => {
   // applyAction throws on an illegal move, so finishing also proves every move was legal.
-  it.each(CONFIGS)('beats weaker players: $variant, flor $flor', { timeout: 30_000 }, (config) => {
+  it.each(CONFIGS)('beats weaker players: $variant', { timeout: 30_000 }, (config) => {
     for (const rival of [careless, quiet]) {
       const won = Array.from({ length: MATCHES }, (_, seed) => playMatch(config, [bot, rival], seed) === 0)
       expect(won.filter(Boolean).length).toBeGreaterThan(MATCHES / 2)

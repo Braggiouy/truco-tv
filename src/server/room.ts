@@ -51,7 +51,7 @@ export class Room extends DurableObject<Env> {
     if (this.room) return false
     await this.save({
       version: 0,
-      config: { variant: 'uruguayo', players: 2, target: 30, flor: true },
+      config: { variant: 'uruguayo', players: 2, target: 30 },
       players: [null, null],
       match: null,
     })
@@ -108,8 +108,8 @@ export class Room extends DurableObject<Env> {
 
     switch (message.type) {
       case 'configure': {
-        const { variant, players, target, flor } = message.config
-        const config = { variant, players, target, flor }
+        const { variant, players, target } = message.config
+        const config = { variant, players, target }
         assertValidConfig(config)
         return this.update({ config, players: resizeSeats(room.players, players) })
       }
