@@ -11,6 +11,8 @@ interface Player {
   token: string
   name: string
   isBot?: boolean
+  /** They gave up the seat during a match; whoever joins next takes over. */
+  hasLeft?: boolean
 }
 
 interface RoomState {
@@ -44,6 +46,7 @@ const seatOf = ({ players }: RoomState, token: string): Seat => players.findInde
 /** The bot's seat when it has something to answer or play, else -1. */
 const botToMove = ({ players, match }: RoomState): Seat =>
   players.findIndex((player, seat) => player?.isBot && match && legalActions(match, seat).length > 0)
+const isFree = (player: Player | null) => player === null || player.hasLeft === true
 const isPlaying = ({ match }: RoomState) => match !== null && match.winner === null
 
 export class Room extends DurableObject<Env> {
@@ -111,6 +114,7 @@ export class Room extends DurableObject<Env> {
     const client = clientOf(socket)
     if (client?.role === 'player') {
       const seat = seatOf(room, client.token)
+      if (message.type === 'leave') return this.leave(socket, room, seat)
       if (message.type === 'sit' && !room.match) return this.swapSeats(room, seat, message.seat)
       if (message.type !== 'action') return
       if (message.version !== room.version || !room.match) return this.sendRoom(socket, room)
@@ -126,10 +130,10 @@ export class Room extends DurableObject<Env> {
         return this.update({ config, players: seatsFor(config, room.players) })
       }
       case 'start':
-        if (room.players.includes(null)) return
-        return this.update({ match: createMatch(room.config, random) })
+        if (!room.players.some(isFree)) return this.update({ match: createMatch(room.config, random) })
+      // falls through: a rematch without someone who left goes back to wait for another player
       case 'lobby':
-        return this.update({ match: null })
+        return this.update({ match: null, players: room.players.map((player) => (isFree(player) ? null : player)) })
     }
   }
 
@@ -141,11 +145,19 @@ export class Room extends DurableObject<Env> {
     await this.update({ players: room.players.with(seat, player) })
   }
 
+  private async leave(socket: WebSocket, room: RoomState, seat: Seat) {
+    if (seat < 0) return
+    socket.serializeAttachment(null)
+    // A new token, so the phone that left has to join again like anybody else.
+    const player = room.match && { token: crypto.randomUUID(), name: room.players[seat]!.name, hasLeft: true }
+    await this.update({ players: room.players.with(seat, player) })
+  }
+
   /** Their own seat if they are coming back, else a free one, else one left empty before a match. */
   private seatFor(room: RoomState, token: string): Seat {
     const own = seatOf(room, token)
     if (own >= 0) return own
-    const free = room.players.indexOf(null)
+    const free = room.players.findIndex(isFree)
     if (free >= 0 || isPlaying(room)) return free
     return room.players.findIndex((player) => !this.isConnected(player))
   }

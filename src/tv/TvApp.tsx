@@ -7,6 +7,7 @@ import { FocusButton, remoteKit } from './remoteKit'
 import { MatchEnd } from '../table/MatchEnd'
 import { Scene } from '../table/Scene'
 import { Table } from '../table/Table'
+import { musicSwitchName, useMusic, type Music } from '../table/useMusic'
 
 const STORAGE_KEY = 'truco-room'
 
@@ -40,6 +41,7 @@ function Room({ code, onMissing }: { code: string; onMissing: () => void }) {
   const { room, rejection, send } = useRoom<TableView>(code, { type: 'watch' })
   const [isLeaving, setIsLeaving] = useState(false)
   const isReady = room !== null
+  const music = useMusic(room?.config.variant)
 
   useBackKey(useCallback(() => (isReady ? setIsLeaving((isLeaving) => !isLeaving) : exitApp()), [isReady]))
 
@@ -48,13 +50,13 @@ function Room({ code, onMissing }: { code: string; onMissing: () => void }) {
   }, [rejection])
 
   if (!room) return <Preparing />
-  const { config, match, version } = room
+  const { config, match } = room
   const isPlaying = match?.winner === null
   // Takes the place of the other buttons, so the remote can't reach them behind it.
-  const exitDialog = isLeaving && <ExitDialog isPlaying={isPlaying} onStay={() => setIsLeaving(false)} />
+  const exitDialog = isLeaving && <ExitDialog isPlaying={isPlaying} music={music} onStay={() => setIsLeaving(false)} />
 
   if (!match) {
-    if (!exitDialog) return <Lobby code={code} room={room} send={send} />
+    if (!exitDialog) return <Lobby code={code} room={room} send={send} music={music} />
     return (
       <main>
         <Scene variant={config.variant} dimmed />
@@ -65,7 +67,7 @@ function Room({ code, onMissing }: { code: string; onMissing: () => void }) {
   const players = room.players.map((player) => player!)
   return (
     <main>
-      <Table players={players} version={version} match={match}>
+      <Table players={players} match={match}>
         {exitDialog}
         {!exitDialog && match.winner !== null && (
           <MatchEnd
@@ -80,7 +82,13 @@ function Room({ code, onMissing }: { code: string; onMissing: () => void }) {
   )
 }
 
-function ExitDialog({ isPlaying, onStay }: { isPlaying: boolean; onStay: () => void }) {
+interface ExitDialogProps {
+  isPlaying: boolean
+  music: Music
+  onStay: () => void
+}
+
+function ExitDialog({ isPlaying, music, onStay }: ExitDialogProps) {
   return (
     <div className="match-end" role="dialog" aria-label="Salir del juego">
       <h1>{isPlaying ? '¿Dejan la partida?' : '¿Salir del juego?'}</h1>
@@ -88,6 +96,9 @@ function ExitDialog({ isPlaying, onStay }: { isPlaying: boolean; onStay: () => v
         <FocusButton autoFocus onPress={onStay}>
           {isPlaying ? 'Seguir jugando' : 'Volver'}
         </FocusButton>
+        {isPlaying && (
+          <FocusButton onPress={() => music.setIsOn(!music.isOn)}>{musicSwitchName(music)}</FocusButton>
+        )}
         <FocusButton onPress={exitApp}>Salir</FocusButton>
       </div>
     </div>

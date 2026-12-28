@@ -60,9 +60,21 @@
 .seat {
   position: relative;
   display: grid;
+  grid-template-rows: 1fr auto;
   width: 100%;
   max-width: 30rem;
   margin: 0 auto;
+}
+
+.leave {
+  justify-self: center;
+  margin-top: 0.5rem;
+  padding: 0.625rem 1rem;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  text-decoration: underline;
+  touch-action: manipulation;
 }
 
 .offline {

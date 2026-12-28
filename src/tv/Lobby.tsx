@@ -5,6 +5,7 @@ import type { ClientMessage, RoomView } from '../protocol'
 import { Footer } from '../client/Footer'
 import { RulesPicker } from '../table/RulesPicker'
 import { Scene } from '../table/Scene'
+import type { Music } from '../table/useMusic'
 import { FocusButton, remoteKit } from './remoteKit'
 
 declare const __LAN_ORIGIN__: string | null
@@ -15,9 +16,10 @@ interface Props {
   code: string
   room: RoomView<TableView>
   send: (message: ClientMessage) => void
+  music: Music
 }
 
-export function Lobby({ code, room, send }: Props) {
+export function Lobby({ code, room, send, music }: Props) {
   const { config, players } = room
   const missing = players.filter((player) => player === null).length
 
@@ -29,6 +31,7 @@ export function Lobby({ code, room, send }: Props) {
         <RulesPicker
           config={config}
           onChange={(config) => send({ type: 'configure', config })}
+          music={music}
           kit={remoteKit}
           withPlayers
         />

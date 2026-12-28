@@ -6,9 +6,9 @@ import type { TableView } from '../engine/view'
 type PublicHand = TableView['hand']
 
 const FIGURES: Partial<Record<number, string>> = { 10: 'Sota', 11: 'Caballo', 12: 'Rey' }
-const TRUCO_CALLS = ['Truco', 'Retruco', 'Vale cuatro']
+const TRUCO_CALLS = ['Truco', 'Retruco', 'Vale cuatro'] as const
 
-const CALLS: Record<EnvidoCall | FlorBid | 'flor' | 'quiero' | 'no-quiero' | 'mazo', string> = {
+const CALLS = {
   envido: 'Envido',
   'real-envido': 'Real envido',
   'falta-envido': 'Falta envido',
@@ -18,10 +18,11 @@ const CALLS: Record<EnvidoCall | FlorBid | 'flor' | 'quiero' | 'no-quiero' | 'ma
   quiero: 'Quiero',
   'no-quiero': 'No quiero',
   mazo: 'Me voy al mazo',
-}
+} as const satisfies Record<EnvidoCall | FlorBid | 'flor' | 'quiero' | 'no-quiero' | 'mazo', string>
 
-export const figureName = ({ rank }: Card) => FIGURES[rank]
-export const cardName = (card: Card) => `${figureName(card) ?? card.rank} de ${card.suit}`
+export type CallName = (typeof TRUCO_CALLS)[number] | (typeof CALLS)[keyof typeof CALLS]
+
+export const cardName = ({ rank, suit }: Card) => `${FIGURES[rank] ?? rank} de ${suit}`
 
 /** The name of the call that puts the hand at that stake. */
 const trucoCall = (stake: number) => TRUCO_CALLS[stake - 2]
@@ -47,8 +48,8 @@ export function offerName(action: Action, hand: PublicHand): string {
   return actionName(action, hand.stake + (hand.truco ? 2 : 1))
 }
 
-/** For the table: what the player has just said. */
-export const spokenName = (action: Action, hand: PublicHand) => `¡${actionName(action, hand.stake + 1)}!`
+/** For the table: the call the player has just made. */
+export const madeCall = (action: Action, hand: PublicHand) => actionName(action, hand.stake + 1) as CallName
 
 /** Array.at is missing from older TVs. */
 const last = <T>(items: T[]): T | undefined => items[items.length - 1]

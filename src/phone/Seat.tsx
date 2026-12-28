@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Hand } from '../client/Hand'
 import { useRoom } from '../client/useRoom'
 import type { PlayerView } from '../engine/view'
@@ -15,9 +15,10 @@ interface Props {
   code: string
   player: Player
   onRejected: (reason: string) => void
+  onLeave: () => void
 }
 
-export function Seat({ code, player, onRejected }: Props) {
+export function Seat({ code, player, onRejected, onLeave }: Props) {
   const { token, name } = player
   const { room, online, rejection, send } = useRoom<PlayerView>(code, { type: 'join', token, name })
 
@@ -43,6 +44,23 @@ export function Seat({ code, player, onRejected }: Props) {
       ) : (
         <WaitingRoom room={room} onSit={(seat) => send({ type: 'sit', seat })} />
       )}
+      <LeaveButton
+        key={`leave-${room.version}`}
+        onLeave={() => {
+          send({ type: 'leave' })
+          onLeave()
+        }}
+      />
     </main>
+  )
+}
+
+/** Needs a second tap, like everything that can't be taken back. */
+function LeaveButton({ onLeave }: { onLeave: () => void }) {
+  const [isSure, setIsSure] = useState(false)
+  return (
+    <button className="leave" onClick={isSure ? onLeave : () => setIsSure(true)}>
+      {isSure ? 'Tocá de nuevo para salir' : 'Salir de la mesa'}
+    </button>
   )
 }

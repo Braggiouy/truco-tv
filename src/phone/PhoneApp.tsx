@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { JoinForm } from './JoinForm'
 import { Seat } from './Seat'
-import { loadPlayer, savePlayer } from './player'
+import { loadPlayer, savePlayer, type Player } from './player'
 
 export const ROOM_PARAM = 'sala'
 
@@ -13,17 +13,30 @@ export function PhoneApp() {
   const [problem, setProblem] = useState<string | null>(null)
 
   if (joined) {
-    const leave = (reason: string) => {
+    const leave = (reason: string | null) => {
       setProblem(reason)
       setJoined(false)
     }
-    return <Seat code={code} player={player} onRejected={leave} />
+    return (
+      <Seat
+        code={code}
+        player={player}
+        onRejected={leave}
+        onLeave={() => {
+          update({ ...player, lastCode: '' })
+          leave(null)
+        }}
+      />
+    )
+  }
+
+  function update(player: Player) {
+    savePlayer(player)
+    setPlayer(player)
   }
 
   function join(code: string, name: string) {
-    const updated = { ...player, name, lastCode: code }
-    savePlayer(updated)
-    setPlayer(updated)
+    update({ ...player, name, lastCode: code })
     setCode(code)
     history.replaceState(null, '', `?${ROOM_PARAM}=${code}`)
     setJoined(true)
