@@ -10,6 +10,7 @@ import { MatchEnd } from '../table/MatchEnd'
 import { RulesPicker } from '../table/RulesPicker'
 import { Scene } from '../table/Scene'
 import { Table } from '../table/Table'
+import { musicSwitchName, useMusic } from '../table/useMusic'
 import { browserKit } from './browserKit'
 import { useSoloMatch, YOU } from './useSoloMatch'
 
@@ -17,6 +18,7 @@ export function SoloApp() {
   const [player, setPlayer] = useState(loadPlayer)
   const [config, setConfig] = useState<MatchConfig>({ variant: 'uruguayo', players: 2, target: 30 })
   const { match, version, start, play, leave } = useSoloMatch()
+  const music = useMusic(config.variant)
 
   if (!match) {
     return (
@@ -41,7 +43,7 @@ export function SoloApp() {
               required
             />
           </label>
-          <RulesPicker config={config} onChange={setConfig} kit={browserKit} />
+          <RulesPicker config={config} onChange={setConfig} music={music} kit={browserKit} />
           <button className="big-button start">Empezar</button>
         </form>
         <Footer />
@@ -52,7 +54,7 @@ export function SoloApp() {
   const players = [player.name, BOT_NAME].map((name) => ({ name, connected: true }))
   return (
     <main className="solo">
-      <Table players={players} version={version} match={tableView(match)}>
+      <Table players={players} match={tableView(match)}>
         {match.winner !== null && (
           <MatchEnd
             winner={players[match.winner].name}
@@ -62,6 +64,9 @@ export function SoloApp() {
           />
         )}
       </Table>
+      <button className="music-switch" onClick={() => music.setIsOn(!music.isOn)}>
+        {musicSwitchName(music)}
+      </button>
       <Hand
         key={version}
         match={playerView(match, YOU)}

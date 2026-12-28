@@ -77,7 +77,21 @@ body {
   padding: 1rem 1.5rem 2rem;
 }
 
+/* In a corner the round table leaves free. */
+.music-switch {
+  grid-area: 1 / 1;
+  place-self: end;
+  z-index: 1;
+  padding: 0.4rem 0.9rem;
+  border: 0;
+  border-radius: 2rem;
+  background: var(--ink);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
 .solo .table {
+  grid-area: 1 / 1;
   grid-template-columns: 16rem 1fr;
   grid-gap: 1.5rem;
 }

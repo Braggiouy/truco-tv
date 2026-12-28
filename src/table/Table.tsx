@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useMemo, type ReactNode } from 'react'
 import { CardBack } from '../client/CardBack'
 import { CardFace } from '../client/CardFace'
 import { pendingCall } from '../client/texts'
@@ -6,7 +6,9 @@ import { teamOf, type GameEvent, type Seat, type Team } from '../engine/game'
 import type { TableView } from '../engine/view'
 import type { RoomView } from '../protocol'
 import { Matchsticks } from './Matchsticks'
+import { whatWasSaid, type Said } from './said'
 import { Scene } from './Scene'
+import { playThrow, speak } from './sound'
 import './table.css'
 import { Treats } from './Treats'
 import { useSpeech } from './useSpeech'
@@ -16,15 +18,23 @@ const SIDES = { 2: ['south', 'north'], 4: ['south', 'east', 'north', 'west'] }
 
 interface Props {
   players: NonNullable<RoomView['players'][number]>[]
-  version: number
   match: TableView
   /** Shown over the table. */
   children?: ReactNode
 }
 
-export function Table({ players, version, match, children }: Props) {
+export function Table({ players, match, children }: Props) {
   const { hand, config, scores } = match
   const names = players.map(({ name }) => name)
+  const thrown = hand.tricks.reduce((total, { plays }) => total + plays.length, 0)
+
+  useEffect(() => {
+    if (thrown > 0) playThrow()
+  }, [thrown])
+
+  // The same match arrives again when somebody reconnects, and nobody says things twice.
+  const said = useMemo(() => whatWasSaid(match), [JSON.stringify(match)])
+  useEffect(() => said.forEach(speak), [said])
 
   return (
     <section className="table">
@@ -64,7 +74,7 @@ export function Table({ players, version, match, children }: Props) {
             side={SIDES[config.players][seat]}
             {...player}
             match={match}
-            version={version}
+            said={said}
           />
         ))}
       </div>
@@ -80,13 +90,13 @@ interface PlaceProps {
   name: string
   connected: boolean
   match: TableView
-  version: number
+  said: Said[]
 }
 
 /** A player's side of the table: their name, what they say and the cards they have thrown. */
-function Place({ seat, side, name, connected, match, version }: PlaceProps) {
+function Place({ seat, side, name, connected, match, said }: PlaceProps) {
   const { hand, waitingFor } = match
-  const speech = useSpeech(match, version, seat)
+  const speech = useSpeech(said, seat)
   return (
     <section className={`place ${side}`} aria-label={name}>
       <div className="played">

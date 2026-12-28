@@ -79,16 +79,17 @@ const Alfajor = ({ biscuit, edge }: { biscuit: string; edge: string }) => (
   </>
 )
 
-/** The soda siphon of every bodegón. */
-const Sifon = (
+/** Fernet with cola in the "viajero": the bottom half of a cola bottle, passed around the table. */
+const Fernet = (
   <>
-    <path d="M32 44Q32 34 42 32H58Q68 34 68 44V90Q68 96 62 96H38Q32 96 32 90Z" fill="#69b7d8" fillOpacity="0.9" />
-    <path d="M32 58H68V90Q68 96 62 96H38Q32 96 32 90Z" fill="#3f93ba" />
-    <path d="M38 42V88" stroke="#fff" strokeOpacity="0.6" strokeWidth="5" strokeLinecap="round" />
-    <path d="M52 68h.1M58 78h.1M50 84h.1M60 64h.1" stroke="#d8f1fb" strokeWidth="4" strokeLinecap="round" />
-    <path d="M41 32V18H59V32Z" fill="#c9ced3" stroke="#8b949c" strokeWidth="2" />
-    <path d="M43 18V10H62L84 20V28L60 20Z" fill="#c9ced3" stroke="#8b949c" strokeWidth="2" />
-    <path d="M43 12L20 22" stroke="#c0392f" strokeWidth="7" strokeLinecap="round" />
+    <path d="M20 14L27 20L34 13L42 20L50 14L58 20L66 13L73 20L80 14V34Q80 42 74 50Q74 56 80 64V88Q80 97 73 97Q68 97 65 91Q62 97 57 97H43Q38 97 35 91Q32 97 27 97Q20 97 20 88V64Q26 56 26 50Q20 42 20 34Z" fill="#dcebf1" fillOpacity="0.6" stroke="#f4fafc" strokeWidth="2.5" strokeLinejoin="round" />
+    <path d="M22 34H78Q78 41 72 50Q72 57 78 65V87Q78 94 73 94Q69 94 65 86Q61 94 57 94H43Q39 94 35 86Q31 94 27 94Q22 94 22 87V65Q28 57 28 50Q22 41 22 34Z" fill="#2a120b" />
+    <path d="M22 29Q26 23 32 26Q38 21 44 25Q51 20 57 25Q63 21 69 26Q76 23 78 29L77.5 37Q64 42 50 41T22.5 37Z" fill="#c79a63" />
+    <path d="M29 31h.1M39 29h.1M50 32h.1M61 29h.1M70 32h.1M45 36h.1M33 36h.1M59 36h.1" stroke="#eccb98" strokeWidth="4" strokeLinecap="round" />
+    <path d="M27 51Q50 57 73 51Q74 58 80 65V72Q50 79 20 72V65Q26 58 27 51Z" fill="#d3222a" />
+    <path d="M20 68Q36 56 50 64T80 64V68Q64 73 50 69T20 72Z" fill="#fff" />
+    <path d="M30 44Q33 50 30 58Q27 62 27 68V84" stroke="#fff" strokeOpacity="0.45" strokeWidth="4" fill="none" strokeLinecap="round" />
+    <path d="M57 83h.1M69 82h.1M47 86h.1M62 46h.1M45 47h.1" stroke="#8a5a3c" strokeWidth="3" strokeLinecap="round" />
   </>
 )
 
@@ -103,7 +104,7 @@ const TREATS: Record<Variant, ReactNode[]> = {
     <Mate gourd="#a03b2a" band="#e0b04a" />,
     Medialunas,
     <Alfajor biscuit="#f0d9a6" edge="#fffaf0" />,
-    Sifon,
+    Fernet,
   ],
 }
 

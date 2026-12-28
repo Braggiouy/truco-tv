@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Card, Rank, Suit } from '../engine/cards'
-import { cardName, figureName } from './texts'
+import { cardName } from './texts'
 
 const INK: Record<Suit, string> = { oro: '#b97a00', copa: '#c22f2a', espada: '#1f5fa8', basto: '#2f7a35' }
 
@@ -49,8 +49,8 @@ const SIDES = [
 ]
 const CENTER = [50, 77]
 
-/** Pip centers and scale for each rank; figures get one pip above their name. */
-const LAYOUTS: Record<Rank, { scale: number; at: number[][] }> = {
+/** Pip centers and scale for each rank that isn't a figure. */
+const LAYOUTS: Partial<Record<Rank, { scale: number; at: number[][] }>> = {
   1: { scale: 2.6, at: [CENTER] },
   2: { scale: 1.6, at: [[50, 47], [50, 107]] },
   3: { scale: 1.3, at: [[50, 39], CENTER, [50, 115]] },
@@ -58,38 +58,39 @@ const LAYOUTS: Record<Rank, { scale: number; at: number[][] }> = {
   5: { scale: 1.2, at: [...CORNERS, CENTER] },
   6: { scale: 1.1, at: [...CORNERS, ...SIDES] },
   7: { scale: 1.05, at: [...CORNERS, ...SIDES, [50, 60]] },
-  10: { scale: 2, at: [[50, 66]] },
-  11: { scale: 2, at: [[50, 66]] },
-  12: { scale: 2, at: [[50, 66]] },
 }
+
+/** From the deck Heraclio Fournier printed in 1878, without its frame and numbers. */
+const FIGURES = import.meta.glob<string>('./figures/*.webp', { eager: true, query: '?url', import: 'default' })
+
+// Fetched beforehand, so a figure is never thrown as a blank card.
+for (const url of Object.values(FIGURES)) new Image().src = url
 
 export function CardFace({ card }: { card: Card }) {
   const ink = INK[card.suit]
-  const { scale, at } = LAYOUTS[card.rank]
+  const pips = LAYOUTS[card.rank]
   const index = (
-    <text x="17" y="26" fill={ink} fontSize={card.rank >= 10 ? 14 : 17} fontWeight="800" textAnchor="middle">
+    <text x="17" y="26" fill={ink} fontSize={card.rank >= 10 ? 14 : 17} fontWeight="800" textAnchor="middle" stroke="#fffef9" strokeWidth="4" paintOrder="stroke">
       {card.rank}
     </text>
   )
   return (
     <svg className="card" viewBox="0 0 100 154" role="img" aria-label={cardName(card)}>
       <rect width="100" height="154" rx="7" fill="#fffef9" />
+      {!pips && (
+        <image href={FIGURES[`./figures/${card.suit}-${card.rank}.webp`]} x="11" y="14" width="78" height="132" />
+      )}
       <rect x="6" y="6" width="88" height="142" rx="3" fill="none" stroke={ink} strokeWidth="1.6" />
       {FRAME_BREAKS[card.suit].map((x) => (
         <path key={x} d={`M${x - 4} 6H${x + 4}M${x - 4} 148H${x + 4}`} stroke="#fffef9" strokeWidth="3" />
       ))}
       {index}
       <g transform="rotate(180 50 77)">{index}</g>
-      {at.map(([x, y]) => (
-        <g key={`${x}-${y}`} transform={`translate(${x} ${y}) scale(${scale})`}>
+      {pips?.at.map(([x, y]) => (
+        <g key={`${x}-${y}`} transform={`translate(${x} ${y}) scale(${pips.scale})`}>
           {PIPS[card.suit]}
         </g>
       ))}
-      {figureName(card) && (
-        <text x="50" y="122" fill={ink} fontSize="17" fontWeight="700" textAnchor="middle">
-          {figureName(card)}
-        </text>
-      )}
     </svg>
   )
 }

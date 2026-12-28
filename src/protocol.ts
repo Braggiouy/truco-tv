@@ -10,6 +10,8 @@ export const NAME_MAX_LENGTH = 12
 export type ClientMessage =
   | { type: 'watch' }
   | { type: 'join'; token: string; name: string }
+  /** Gives up the seat. In a match it waits, with its cards, for them or somebody else to take it. */
+  | { type: 'leave' }
   /** Swaps places with whoever is there, before the match. */
   | { type: 'sit'; seat: Seat }
   | { type: 'configure'; config: MatchConfig }

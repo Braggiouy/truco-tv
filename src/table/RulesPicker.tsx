@@ -1,5 +1,6 @@
 import { VARIANTS, type MatchConfig, type Variant } from '../engine/rules'
 import type { MenuKit } from './button'
+import type { Music } from './useMusic'
 
 const VARIANT_NAMES: Record<Variant, string> = { uruguayo: 'Uruguayo', argentino: 'Argentino' }
 
@@ -13,12 +14,13 @@ type Format = keyof typeof FORMATS
 interface Props {
   config: MatchConfig
   onChange: (config: MatchConfig) => void
+  music: Music
   kit: MenuKit
   /** Lets them choose between 1v1, 2v2 and the machine. */
   withPlayers?: boolean
 }
 
-export function RulesPicker({ config, onChange, kit, withPlayers = false }: Props) {
+export function RulesPicker({ config, onChange, music, kit, withPlayers = false }: Props) {
   const { variant, players, target, bot } = config
   const { targets } = VARIANTS[variant]
   const format: Format = bot ? 'bot' : players === 2 ? '1v1' : '2v2'
@@ -52,6 +54,14 @@ export function RulesPicker({ config, onChange, kit, withPlayers = false }: Prop
         selected={target}
         nameOf={(option) => `${option} puntos`}
         onSelect={(target) => onChange({ ...config, target })}
+        kit={kit}
+      />
+      <Choice
+        label="Música"
+        options={[true, false]}
+        selected={music.isOn}
+        nameOf={(option) => (option ? 'Sí' : 'No')}
+        onSelect={music.setIsOn}
         kit={kit}
       />
     </div>

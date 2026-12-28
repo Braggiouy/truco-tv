@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { playHand } from './playHand'
-import { button, openTable, PHONE, pressBack } from './table'
+import { button, openTable, PHONE, pressBack, sitDown } from './table'
 
 /** The phone whose turn it is, and the other one. */
 async function byTurn([ana, beto]: Page[]) {
@@ -13,6 +13,9 @@ async function playFirstCard(page: Page) {
   await card.click()
   await card.click()
 }
+
+const cardsOf = (page: Page) =>
+  page.locator('.held .card').evaluateAll((cards) => cards.map((card) => card.ariaLabel))
 
 async function startWithoutFlor(tv: Page) {
   await button(tv, 'Argentino').click()
@@ -28,15 +31,14 @@ test('plays a hand, survives a reload and deals again', async ({ browser }) => {
   await playFirstCard(first)
   await expect(tv.locator('.played .card')).toHaveCount(1)
 
-  const labels = (page: Page) => page.locator('.held .card').evaluateAll((cards) => cards.map((card) => card.ariaLabel))
-  const before = await labels(second)
+  const before = await cardsOf(second)
   await second.reload()
   await expect(second.locator('.held')).toHaveCount(3)
-  expect(await labels(second)).toEqual(before)
+  expect(await cardsOf(second)).toEqual(before)
 
   await button(second, 'Truco').click()
   await expect(first.getByRole('heading')).toHaveText('Te cantaron truco')
-  await expect(tv.locator('.speech')).toHaveText(/(Ana|Beto)¡Truco!/)
+  await expect(tv.locator('.speech')).toHaveText(/(Ana|Beto)¡.*truco/i)
   await button(first, 'Quiero').click()
   await expect(tv.getByText('La mano vale 2')).toBeVisible()
 
@@ -77,6 +79,33 @@ test('turns away a third player and an unknown code', async ({ browser }) => {
   await page.getByLabel('Código de la mesa').fill('AAAA')
   await button(page, 'Sentarme').click()
   await expect(page.getByRole('alert')).toHaveText(/No hay ninguna mesa/)
+})
+
+test('lets someone leave the table, and another player take over their cards', async ({ browser }) => {
+  const { tv, phones, search } = await openTable(browser)
+  const [ana, beto] = phones
+  const leave = async (phone: Page) => {
+    await button(phone, 'Salir de la mesa').click()
+    await button(phone, 'Tocá de nuevo para salir').click()
+    await expect(button(phone, 'Sentarme')).toBeVisible()
+  }
+
+  await leave(beto)
+  await expect(button(tv, 'Falta un jugador')).toBeVisible()
+  await button(beto, 'Sentarme').click()
+  await startWithoutFlor(tv)
+  await expect(beto.locator('.held')).toHaveCount(3)
+
+  const cards = await cardsOf(beto)
+  await leave(beto)
+  await beto.reload()
+  await expect(button(beto, 'Sentarme')).toBeVisible()
+  await expect(tv.getByRole('region', { name: 'Beto', exact: true })).toContainText('sin conexión')
+  await expect(ana.locator('.held')).toHaveCount(3)
+
+  const carla = await sitDown(browser, `/${search}`, 'Carla')
+  await expect(tv.getByRole('region', { name: 'Carla', exact: true })).toContainText('Carla')
+  expect(await cardsOf(carla)).toEqual(cards)
 })
 
 test('plays 2v2 with partners facing each other and cards in a cross', async ({ browser }) => {
