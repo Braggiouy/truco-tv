@@ -75,3 +75,15 @@
   font-weight: 650;
   text-align: center;
 }
+
+.notice p + p {
+  margin-top: 1.5rem;
+  font-size: 1.125rem;
+}
+
+.seats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.625rem;
+  margin-top: 0.75rem;
+}

@@ -2,6 +2,7 @@ import { DECK, envidoValue, florValue, hasFlor, sameCard, shuffled, trickStrengt
 import {
   assertValidConfig,
   ENVIDO_POINTS,
+  CON_FLOR_ENVIDO_POINTS,
   FLOR_POINTS,
   MAX_STAKE,
   VARIANTS,
@@ -103,18 +104,18 @@ export function createHand(config: MatchConfig, mano: Seat, dealt: Card[][], mue
     envido: null,
     envidoClosed: false,
     flor: null,
-    unsungFlores: config.flor ? seats.filter((seat) => hasFlor(dealt[seat], muestra)) : [],
+    unsungFlores: VARIANTS[config.variant].usesFlor ? seats.filter((seat) => hasFlor(dealt[seat], muestra)) : [],
     over: false,
   }
 }
 
-export function legalActions({ config, hand, winner }: MatchState, seat: Seat): Action[] {
+export function legalActions({ hand, winner }: MatchState, seat: Seat): Action[] {
   if (hand.over || winner !== null) return []
   const team = teamOf(seat)
 
   if (hand.flor) {
     const canAnswer = team !== hand.flor.by && hasFlor(hand.dealt[seat], hand.muestra)
-    return canAnswer ? florAnswers(config, hand.flor.bids) : []
+    return canAnswer ? florAnswers(hand.flor.bids) : []
   }
   // A flor cancels the envido and is settled before the truco, so it is sung before anyone answers.
   if ((hand.envido || hand.truco) && hand.unsungFlores.length > 0) {
@@ -159,18 +160,13 @@ function envidoRaises(calls: EnvidoCall[]): Action[] {
   return raises.map((call) => ({ type: 'envido', call }))
 }
 
-function florAnswers(config: MatchConfig, bids: FlorBid[]): Action[] {
-  const { florShowdown, florRaise } = VARIANTS[config.variant]
-  const canAccept = bids.length > 0 || florShowdown !== null
+function florAnswers(bids: FlorBid[]): Action[] {
   const raises: FlorBid[] = bids.includes('contraflor-al-resto')
     ? []
     : bids.length > 0
       ? ['contraflor-al-resto']
-      : [florRaise.bid, 'contraflor-al-resto']
-  return [
-    ...answers().filter(({ type }) => type !== 'quiero' || canAccept),
-    ...raises.map((bid): Action => ({ type: 'flor-bid', bid })),
-  ]
+      : ['con-flor-envido', 'contraflor-al-resto']
+  return [...answers(), ...raises.map((bid): Action => ({ type: 'flor-bid', bid }))]
 }
 
 function isSameAction(a: Action, b: Action): boolean {
@@ -319,7 +315,7 @@ function refuse(state: MatchState) {
   if (hand.flor) {
     const { by, bids } = hand.flor
     const extraFlores = florSeats(hand).filter((seat) => teamOf(seat) === by).length - 1
-    const refused = bids.length > 1 ? florBidPoints(state, bids.slice(0, -1)) : VARIANTS[state.config.variant].florRefused
+    const refused = florBidPoints(state, bids.slice(0, -1))
     hand.flor = null
     award(state, by, refused + extraFlores * FLOR_POINTS, 'flor')
   } else if (hand.envido) {
@@ -343,9 +339,8 @@ export function envidoPoints(state: Standing, calls: EnvidoCall[]): number {
 }
 
 function florBidPoints(state: MatchState, bids: FlorBid[]): number {
-  const { florShowdown, florRaise } = VARIANTS[state.config.variant]
   if (bids.includes('contraflor-al-resto')) return faltaPoints(state)
-  return bids.length > 0 ? florRaise.points : florShowdown!
+  return bids.length > 0 ? CON_FLOR_ENVIDO_POINTS : FLOR_POINTS
 }
 
 /** Players declare from the mano on, and only when they beat what is on the table. Ties go to whoever is closer to the mano. */

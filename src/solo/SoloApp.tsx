@@ -7,6 +7,7 @@ import { loadPlayer, savePlayer } from '../phone/player'
 import { NAME_MAX_LENGTH } from '../protocol'
 import { MatchEnd } from '../table/MatchEnd'
 import { RulesPicker } from '../table/RulesPicker'
+import { Scene } from '../table/Scene'
 import { Table } from '../table/Table'
 import { browserKit } from './browserKit'
 import { useSoloMatch, YOU } from './useSoloMatch'
@@ -15,12 +16,13 @@ const BOT_NAME = 'Tito'
 
 export function SoloApp() {
   const [player, setPlayer] = useState(loadPlayer)
-  const [config, setConfig] = useState<MatchConfig>({ variant: 'uruguayo', players: 2, target: 30, flor: true })
+  const [config, setConfig] = useState<MatchConfig>({ variant: 'uruguayo', players: 2, target: 30 })
   const { match, version, start, play, leave } = useSoloMatch()
 
   if (!match) {
     return (
       <main className="setup">
+        <Scene variant={config.variant} dimmed />
         <form
           onSubmit={(event) => {
             event.preventDefault()

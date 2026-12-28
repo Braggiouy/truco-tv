@@ -6,7 +6,9 @@
   <a href="https://truco-tv.bruno-aggierni.workers.dev/tv"><strong>Open it on the TV</strong></a> or <a href="https://truco-tv.bruno-aggierni.workers.dev/solo"><strong>play against the machine</strong></a>
 </p>
 
-![The table on the TV](docs/screenshots/tv.png)
+![A 2v2 on the TV, Uruguayan rules: a round table on the Rambla of Montevideo](docs/screenshots/tv-uruguayo.png)
+
+![A 2v2 on the TV, Argentinian rules: a round table by the Obelisco and Caminito](docs/screenshots/tv-argentino.png)
 
 <table>
   <tr>
@@ -20,9 +22,9 @@
 - [x] Rules engine for both versions
 - [x] Rooms, phone page and TV page, playable 1v1 in a browser, with reconnection and rematch
 - [x] One-player version in the browser, against the machine
-- [ ] 2v2
+- [x] 2v2, with partners facing each other
 - [ ] Hosted apps for Samsung (Tizen), LG (webOS) and Android TV: a small package whose `index.html` opens the deployed site, so updates need no reinstall
-- [ ] Card art, sound and animation
+- [ ] Better card art, sound
 
 ## How it fits together
 
@@ -44,7 +46,7 @@ The rules we play, and the ones still open, are in [docs/rules.md](docs/rules.md
 
 ## Play it
 
-Open <https://truco-tv.bruno-aggierni.workers.dev/tv> on the big screen and scan the QR code with two phones. They can be on any Wi-Fi or on mobile data.
+Open <https://truco-tv.bruno-aggierni.workers.dev/tv> on the big screen and scan the QR code with two or four phones. They can be on any Wi-Fi or on mobile data.
 
 On your own? Open <https://truco-tv.bruno-aggierni.workers.dev/solo> in any browser.
 

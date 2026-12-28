@@ -4,6 +4,7 @@ import type { TableView } from '../engine/view'
 import type { ClientMessage, RoomView } from '../protocol'
 import { Footer } from '../client/Footer'
 import { RulesPicker } from '../table/RulesPicker'
+import { Scene } from '../table/Scene'
 import { FocusButton, remoteKit } from './remoteKit'
 
 declare const __LAN_ORIGIN__: string | null
@@ -22,12 +23,14 @@ export function Lobby({ code, room, send }: Props) {
 
   return (
     <main className="lobby">
+      <Scene variant={config.variant} dimmed />
       <section>
         <h1>Truco</h1>
         <RulesPicker
           config={config}
           onChange={(config) => send({ type: 'configure', config })}
           kit={remoteKit}
+          withPlayers
         />
         <div className="start">
           <FocusButton autoFocus disabled={missing > 0} onPress={() => send({ type: 'start' })}>
@@ -39,6 +42,7 @@ export function Lobby({ code, room, send }: Props) {
         <p>Escaneá con el teléfono para sentarte</p>
         <JoinQr url={`${joinOrigin}/?sala=${code}`} />
         <p className="room-code">{code}</p>
+        {config.players === 4 && <p>Cada columna es un equipo</p>}
         <ul>
           {players.map((player, seat) => (
             <li key={seat} className={player?.connected ? 'seated' : ''}>

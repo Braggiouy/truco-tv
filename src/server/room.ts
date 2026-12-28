@@ -6,20 +6,34 @@ import { NAME_MAX_LENGTH, type ClientMessage, type RoomView, type ServerMessage 
 import { random } from '../random'
 import type { Env } from './worker'
 
+interface Player {
+  token: string
+  name: string
+}
+
 interface RoomState {
   version: number
   config: MatchConfig
-  players: ({ token: string; name: string } | null)[]
+  players: (Player | null)[]
   match: MatchState | null
 }
 
 /** What a socket turned out to be; null until it says. */
-type Client = { role: 'tv' } | { role: 'player'; seat: Seat } | null
+type Client = { role: 'tv' } | { role: 'player'; token: string } | null
+
+/** Keeps everyone where they are; when seats are removed, moves people into the free ones that stay. */
+function resizeSeats(players: RoomState['players'], count: number): RoomState['players'] {
+  if (count >= players.length) return [...players, ...Array<null>(count - players.length).fill(null)]
+  const seated = players.filter((player) => player !== null)
+  if (seated.length > count) throw new Error(`There are more than ${count} players seated`)
+  return [...seated, ...Array<null>(count - seated.length).fill(null)]
+}
 
 const NEXT_HAND_DELAY = 7_000
 const IDLE_ROOM_LIFETIME = 12 * 60 * 60 * 1000
 
 const clientOf = (socket: WebSocket) => socket.deserializeAttachment() as Client
+const seatOf = ({ players }: RoomState, token: string): Seat => players.findIndex((player) => player?.token === token)
 const isPlaying = ({ match }: RoomState) => match !== null && match.winner === null
 
 export class Room extends DurableObject<Env> {
@@ -37,7 +51,7 @@ export class Room extends DurableObject<Env> {
     if (this.room) return false
     await this.save({
       version: 0,
-      config: { variant: 'uruguayo', players: 2, target: 30, flor: true },
+      config: { variant: 'uruguayo', players: 2, target: 30 },
       players: [null, null],
       match: null,
     })
@@ -83,18 +97,21 @@ export class Room extends DurableObject<Env> {
     if (message.type === 'join') return this.join(socket, room, message)
 
     const client = clientOf(socket)
-    if (client?.role === 'player' && message.type === 'action') {
+    if (client?.role === 'player') {
+      const seat = seatOf(room, client.token)
+      if (message.type === 'sit' && !room.match) return this.swapSeats(room, seat, message.seat)
+      if (message.type !== 'action') return
       if (message.version !== room.version || !room.match) return this.sendRoom(socket, room)
-      return this.update({ match: applyAction(room.match, client.seat, message.action) })
+      return this.update({ match: applyAction(room.match, seat, message.action) })
     }
     if (client?.role !== 'tv' || isPlaying(room)) return
 
     switch (message.type) {
       case 'configure': {
-        const { variant, target, flor } = message.config
-        const config = { variant, target, flor, players: room.config.players }
+        const { variant, players, target } = message.config
+        const config = { variant, players, target }
         assertValidConfig(config)
-        return this.update({ config })
+        return this.update({ config, players: resizeSeats(room.players, players) })
       }
       case 'start':
         if (room.players.includes(null)) return
@@ -104,27 +121,33 @@ export class Room extends DurableObject<Env> {
     }
   }
 
-  private async join(socket: WebSocket, room: RoomState, { token, name }: { token: string; name: string }) {
+  private async join(socket: WebSocket, room: RoomState, { token, name }: Player) {
     const seat = this.seatFor(room, token)
     if (seat < 0) return this.send(socket, { type: 'rejected', reason: 'full' })
-    socket.serializeAttachment({ role: 'player', seat } satisfies Client)
+    socket.serializeAttachment({ role: 'player', token } satisfies Client)
     const player = { token, name: name.trim().slice(0, NAME_MAX_LENGTH) || `Jugador ${seat + 1}` }
     await this.update({ players: room.players.with(seat, player) })
   }
 
   /** Their own seat if they are coming back, else a free one, else one left empty before a match. */
   private seatFor(room: RoomState, token: string): Seat {
-    const own = room.players.findIndex((player) => player?.token === token)
+    const own = seatOf(room, token)
     if (own >= 0) return own
     const free = room.players.indexOf(null)
     if (free >= 0 || isPlaying(room)) return free
-    return room.players.findIndex((_, seat) => !this.isConnected(seat))
+    return room.players.findIndex((player) => !this.isConnected(player))
   }
 
-  private isConnected(seat: Seat): boolean {
+  private async swapSeats(room: RoomState, from: Seat, to: Seat) {
+    if (from < 0 || !(to in room.players)) return
+    const { [from]: moving, [to]: other } = room.players
+    await this.update({ players: room.players.with(from, other).with(to, moving) })
+  }
+
+  private isConnected(player: Player | null): boolean {
     return this.ctx.getWebSockets().some((socket) => {
       const client = clientOf(socket)
-      return socket.readyState === WebSocket.OPEN && client?.role === 'player' && client.seat === seat
+      return socket.readyState === WebSocket.OPEN && client?.role === 'player' && client.token === player?.token
     })
   }
 
@@ -147,15 +170,22 @@ export class Room extends DurableObject<Env> {
 
   private sendRoom(socket: WebSocket, room: RoomState) {
     const client = clientOf(socket)
-    if (client) this.send(socket, { type: 'room', room: this.viewFor(client, room) })
+    if (!client) return
+    if (client.role === 'player' && seatOf(room, client.token) < 0) {
+      return this.send(socket, { type: 'rejected', reason: 'full' })
+    }
+    this.send(socket, { type: 'room', room: this.viewFor(client, room) })
   }
 
-  private viewFor(client: NonNullable<Client>, { version, config, players, match }: RoomState): RoomView {
+  private viewFor(client: NonNullable<Client>, room: RoomState): RoomView {
+    const { version, config, players, match } = room
+    const seat = client.role === 'tv' ? null : seatOf(room, client.token)
     return {
       version,
       config,
-      players: players.map((player, seat) => player && { name: player.name, connected: this.isConnected(seat) }),
-      match: match && (client.role === 'tv' ? tableView(match) : playerView(match, client.seat)),
+      seat,
+      players: players.map((player) => player && { name: player.name, connected: this.isConnected(player) }),
+      match: match && (seat === null ? tableView(match) : playerView(match, seat)),
     }
   }
 

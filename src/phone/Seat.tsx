@@ -4,6 +4,7 @@ import { useRoom } from '../client/useRoom'
 import type { PlayerView } from '../engine/view'
 import type { Rejection } from '../protocol'
 import type { Player } from './player'
+import { WaitingRoom } from './WaitingRoom'
 
 const REJECTIONS: Record<Rejection, string> = {
   missing: 'No hay ninguna mesa con ese código. Fijate en la tele.',
@@ -40,7 +41,7 @@ export function Seat({ code, player, onRejected }: Props) {
           onAction={(action) => send({ type: 'action', version: room.version, action })}
         />
       ) : (
-        <p className="notice">Ya estás en la mesa, {name}. La partida se empieza desde la tele.</p>
+        <WaitingRoom room={room} onSit={(seat) => send({ type: 'sit', seat })} />
       )}
     </main>
   )
