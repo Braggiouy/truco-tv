@@ -115,3 +115,10 @@ BASE_URL=https://truco-tv.bruno-aggierni.workers.dev npm run test:e2e
   - Uruguayan table: [Pericón nacional](https://commons.wikimedia.org/wiki/File:PDP-UY_-_Arturo_de_Nava,_baritone_solo_with_guitar_-_Peric%C3%B3n_nacional_-_Aire_Nacional_-_Victor-62206b-f93.flac) (1907) and [El cimarrón](https://commons.wikimedia.org/wiki/File:PDP-UY_-_Arturo_de_Nava,_baritone_solo_with_guitar_-_El_Cimarr%C3%B3n_-_Victor-62764b-r424.flac) (1910) by Arturo de Nava, and [La morocha](https://commons.wikimedia.org/wiki/File:Villoldo-Saborido-Membrives-La_Morocha_(1909).ogg) (1909) by Enrique Saborido and Ángel Villoldo, sung by Lola Membrives.
   - Argentinian table: [Don Juan](https://commons.wikimedia.org/wiki/File:Vicente_Greco%26OrqT%C3%ADpica-Don_Juan_(1910).ogg) (1910) by Vicente Greco's Orquesta Típica Criolla, [La sonámbula](https://commons.wikimedia.org/wiki/File:Juan_Maglio_Pacho_-_La_son%C3%A1mbula.ogg) (1912) by Juan Maglio "Pacho", and [El entrerriano](https://commons.wikimedia.org/wiki/File:ElEnterriano-TanoGenaro(1913).ogg) (1913) by the Quinteto Criollo Tano Genaro.
 - **Voices:** made with [Piper](https://github.com/OHF-Voice/piper1-gpl) and its [daniela](https://huggingface.co/rhasspy/piper-voices/tree/main/es/es_AR/daniela/high) voice, trained on [recordings of Argentinian speakers](https://www.openslr.org/61/) (CC BY-SA 4.0).
+
+## License
+
+The code is under the [MIT license](LICENSE). The rest keeps its own terms, with sources in the credits above:
+
+- **Card figures and music:** public domain.
+- **Voices:** [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), like the recordings the voice was trained on.
