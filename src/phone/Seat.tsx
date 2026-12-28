@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
+import { Hand } from '../client/Hand'
 import { useRoom } from '../client/useRoom'
 import type { PlayerView } from '../engine/view'
 import type { Rejection } from '../protocol'
-import { Hand } from './Hand'
 import type { Player } from './player'
 
 const REJECTIONS: Record<Rejection, string> = {

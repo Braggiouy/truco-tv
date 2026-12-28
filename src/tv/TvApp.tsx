@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { useRoom } from '../client/useRoom'
 import type { TableView } from '../engine/view'
 import { Lobby } from './Lobby'
-import { Table } from './Table'
+import { remoteKit } from './remoteKit'
+import { MatchEnd } from '../table/MatchEnd'
+import { Table } from '../table/Table'
 
 const STORAGE_KEY = 'truco-room'
 
@@ -41,5 +43,20 @@ function Room({ code, onMissing }: { code: string; onMissing: () => void }) {
 
   if (!room) return <Preparing />
   if (!room.match) return <Lobby code={code} room={room} send={send} />
-  return <Table room={room} match={room.match} send={send} />
+  const { match, version } = room
+  const players = room.players.map((player) => player!)
+  return (
+    <main>
+      <Table players={players} version={version} match={match}>
+        {match.winner !== null && (
+          <MatchEnd
+            winner={players[match.winner].name}
+            onRematch={() => send({ type: 'start' })}
+            onChangeRules={() => send({ type: 'lobby' })}
+            kit={remoteKit}
+          />
+        )}
+      </Table>
+    </main>
+  )
 }

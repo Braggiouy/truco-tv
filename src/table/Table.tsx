@@ -1,30 +1,29 @@
-import { setFocus } from '@noriginmedia/norigin-spatial-navigation'
-import { useEffect } from 'react'
+import type { ReactNode } from 'react'
 import { CardFace } from '../client/CardFace'
 import { pendingCall } from '../client/texts'
 import { teamOf, type GameEvent, type Seat, type Team } from '../engine/game'
 import type { TableView } from '../engine/view'
-import type { ClientMessage, RoomView } from '../protocol'
-import { FocusButton } from './FocusButton'
+import type { RoomView } from '../protocol'
 import { Matchsticks } from './Matchsticks'
+import './table.css'
 import { useSpeech } from './useSpeech'
 
-const REMATCH_KEY = 'rematch'
 const TRICKS = [0, 1, 2]
 
 interface Props {
-  room: RoomView<TableView>
+  players: NonNullable<RoomView['players'][number]>[]
+  version: number
   match: TableView
-  send: (message: ClientMessage) => void
+  /** Shown over the table. */
+  children?: ReactNode
 }
 
-export function Table({ room, match, send }: Props) {
-  const { hand, config, scores, winner } = match
-  const players = room.players.map((player) => player!)
+export function Table({ players, version, match, children }: Props) {
+  const { hand, config, scores } = match
   const names = players.map(({ name }) => name)
 
   return (
-    <main className="table">
+    <section className="table">
       <aside>
         {([0, 1] as const).map((team) => (
           <section key={team} aria-label={`${names[team]}: ${scores[team]} puntos`}>
@@ -37,7 +36,7 @@ export function Table({ room, match, send }: Props) {
 
       <div className="felt">
         {players.map((player, seat) => (
-          <PlayerRow key={seat} seat={seat} {...player} match={match} version={room.version} />
+          <PlayerRow key={seat} seat={seat} {...player} match={match} version={version} />
         ))}
         <p className="status" role="status">
           {statusLine(match, names)}
@@ -50,8 +49,8 @@ export function Table({ room, match, send }: Props) {
         {hand.stake > 1 && <p className="stake">La mano vale {hand.stake}</p>}
       </div>
 
-      {winner !== null && <MatchEnd winner={names[winner]} send={send} />}
-    </main>
+      {children}
+    </section>
   )
 }
 
@@ -91,21 +90,6 @@ function PlayerRow({ seat, name, connected, match, version }: PlayerRowProps) {
         </p>
       )}
     </section>
-  )
-}
-
-function MatchEnd({ winner, send }: { winner: string; send: Props['send'] }) {
-  useEffect(() => void setFocus(REMATCH_KEY), [])
-  return (
-    <div className="match-end" role="dialog" aria-label="Fin de la partida">
-      <h1>¡Ganó {winner}!</h1>
-      <div>
-        <FocusButton focusKey={REMATCH_KEY} onPress={() => send({ type: 'start' })}>
-          Revancha
-        </FocusButton>
-        <FocusButton onPress={() => send({ type: 'lobby' })}>Cambiar reglas</FocusButton>
-      </div>
-    </div>
   )
 }
 

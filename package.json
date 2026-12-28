@@ -8,7 +8,8 @@
     "typecheck": "tsc && tsc -p src/server",
     "dev": "vite",
     "build": "vite build",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "screenshots": "node scripts/screenshots.ts"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^2.2.3",

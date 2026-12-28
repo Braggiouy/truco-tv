@@ -1,4 +1,4 @@
-import { envidoValue, florValue, hasFlor, sameCard, shuffledDeck, trickStrength, type Card } from './cards'
+import { DECK, envidoValue, florValue, hasFlor, sameCard, shuffled, trickStrength, type Card } from './cards'
 import {
   assertValidConfig,
   ENVIDO_POINTS,
@@ -64,8 +64,11 @@ export interface MatchState {
   events: GameEvent[]
 }
 
+/** The part of a match that says how close each team is to winning. */
+type Standing = Pick<MatchState, 'config' | 'scores'>
+
 export const teamOf = (seat: Seat) => (seat % 2) as Team
-const rivalOf = (team: Team) => (1 - team) as Team
+export const rivalOf = (team: Team) => (1 - team) as Team
 
 export function createMatch(config: MatchConfig, random: () => number): MatchState {
   assertValidConfig(config)
@@ -80,7 +83,7 @@ export function nextHand(state: MatchState, random: () => number): MatchState {
 }
 
 function dealHand(config: MatchConfig, mano: Seat, random: () => number): Hand {
-  const deck = shuffledDeck(random)
+  const deck = shuffled(DECK, random)
   const dealt = Array.from({ length: config.players }, () => deck.splice(0, 3))
   return createHand(config, mano, dealt, VARIANTS[config.variant].usesMuestra ? deck[0] : null)
 }
@@ -330,9 +333,9 @@ function refuse(state: MatchState) {
 }
 
 /** What the leading team still needs to win the match. */
-const faltaPoints = ({ config, scores }: MatchState) => config.target - Math.max(...scores)
+const faltaPoints = ({ config, scores }: Standing) => config.target - Math.max(...scores)
 
-function envidoPoints(state: MatchState, calls: EnvidoCall[]): number {
+export function envidoPoints(state: Standing, calls: EnvidoCall[]): number {
   return calls.reduce(
     (points, call) => (call === 'falta-envido' ? faltaPoints(state) : points + ENVIDO_POINTS[call]),
     0,

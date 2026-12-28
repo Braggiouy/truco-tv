@@ -18,6 +18,6 @@ export default defineConfig(({ command }) => ({
   define: { __LAN_ORIGIN__: JSON.stringify(command === 'serve' ? lanOrigin() : null) },
   server: { host: true, port: PORT, strictPort: true },
   environments: {
-    client: { build: { rollupOptions: { input: { phone: 'index.html', tv: 'tv.html' } } } },
+    client: { build: { rollupOptions: { input: { phone: 'index.html', tv: 'tv.html', solo: 'solo.html' } } } },
   },
 }))
