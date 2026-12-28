@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { playHand } from './playHand'
-import { button, openTable, PHONE } from './table'
+import { button, openTable, PHONE, pressBack } from './table'
 
 /** The phone whose turn it is, and the other one. */
 async function byTurn([ana, beto]: Page[]) {
@@ -55,6 +55,11 @@ test('ends the match and starts a rematch with the remote', async ({ browser }) 
   await button(first, 'Falta envido').click()
   await button(second, 'Quiero').click()
   await expect(tv.getByRole('heading', { name: /¡Ganó/ })).toBeVisible()
+
+  await pressBack(tv)
+  await expect(tv.locator('.focused')).toHaveText('Volver')
+  await tv.keyboard.press('Enter')
+  await expect(tv.locator('.focused')).toHaveText('Revancha')
 
   await tv.keyboard.press('Enter')
   await expect(tv.getByRole('heading', { name: /¡Ganó/ })).toBeHidden()

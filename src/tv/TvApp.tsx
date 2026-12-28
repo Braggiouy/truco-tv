@@ -5,6 +5,7 @@ import { Lobby } from './Lobby'
 import { exitApp, useBackKey } from './platform'
 import { FocusButton, remoteKit } from './remoteKit'
 import { MatchEnd } from '../table/MatchEnd'
+import { Scene } from '../table/Scene'
 import { Table } from '../table/Table'
 
 const STORAGE_KEY = 'truco-room'
@@ -38,23 +39,35 @@ const Preparing = () => <p className="preparing">Preparando la mesa…</p>
 function Room({ code, onMissing }: { code: string; onMissing: () => void }) {
   const { room, rejection, send } = useRoom<TableView>(code, { type: 'watch' })
   const [isLeaving, setIsLeaving] = useState(false)
-  const isPlaying = room?.match?.winner === null
+  const isReady = room !== null
 
-  // Leaving loses the table, so in the middle of a match it asks first.
-  useBackKey(useCallback(() => (isPlaying ? setIsLeaving((isLeaving) => !isLeaving) : exitApp()), [isPlaying]))
+  useBackKey(useCallback(() => (isReady ? setIsLeaving((isLeaving) => !isLeaving) : exitApp()), [isReady]))
 
   useEffect(() => {
     if (rejection) onMissing()
   }, [rejection])
 
   if (!room) return <Preparing />
-  if (!room.match) return <Lobby code={code} room={room} send={send} />
-  const { match, version } = room
+  const { config, match, version } = room
+  const isPlaying = match?.winner === null
+  // Takes the place of the other buttons, so the remote can't reach them behind it.
+  const exitDialog = isLeaving && <ExitDialog isPlaying={isPlaying} onStay={() => setIsLeaving(false)} />
+
+  if (!match) {
+    if (!exitDialog) return <Lobby code={code} room={room} send={send} />
+    return (
+      <main>
+        <Scene variant={config.variant} dimmed />
+        {exitDialog}
+      </main>
+    )
+  }
   const players = room.players.map((player) => player!)
   return (
     <main>
       <Table players={players} version={version} match={match}>
-        {match.winner !== null && (
+        {exitDialog}
+        {!exitDialog && match.winner !== null && (
           <MatchEnd
             winner={players[match.winner].name}
             onRematch={() => send({ type: 'start' })}
@@ -62,18 +75,21 @@ function Room({ code, onMissing }: { code: string; onMissing: () => void }) {
             kit={remoteKit}
           />
         )}
-        {isPlaying && isLeaving && (
-          <div className="match-end" role="dialog" aria-label="Salir del juego">
-            <h1>¿Dejan la partida?</h1>
-            <div>
-              <FocusButton autoFocus onPress={() => setIsLeaving(false)}>
-                Seguir jugando
-              </FocusButton>
-              <FocusButton onPress={exitApp}>Salir</FocusButton>
-            </div>
-          </div>
-        )}
       </Table>
     </main>
+  )
+}
+
+function ExitDialog({ isPlaying, onStay }: { isPlaying: boolean; onStay: () => void }) {
+  return (
+    <div className="match-end" role="dialog" aria-label="Salir del juego">
+      <h1>{isPlaying ? '¿Dejan la partida?' : '¿Salir del juego?'}</h1>
+      <div>
+        <FocusButton autoFocus onPress={onStay}>
+          {isPlaying ? 'Seguir jugando' : 'Volver'}
+        </FocusButton>
+        <FocusButton onPress={exitApp}>Salir</FocusButton>
+      </div>
+    </div>
   )
 }
