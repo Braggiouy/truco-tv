@@ -38,7 +38,7 @@ The point values live in `src/engine/rules.ts`; the rest is in `cards.ts` and `g
 | Match **?** | 30 or 40 |
 | Piezas | 2, 4, 5, 11, 10 of the muestra's suit, worth 30, 29, 28, 27, 27 |
 | The 12 | If the muestra is a pieza, the 12 of that suit takes its place and value |
-| Flor | Always on: three of a suit, two piezas, or one pieza and two of another suit |
+| Flor | Always on: three of a suit, two piezas, or one pieza and two other cards that share a suit |
 | Flor against flor, no raise **?** | The best one takes 3 |
 | Con flor envido **?** | 5. Refused: 3 |
 | Contraflor al resto **?** | Same as the falta. Refused: 3, or 5 after a con flor envido |
