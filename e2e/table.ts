@@ -23,4 +23,8 @@ export async function openTable(browser: Browser, names = ['Ana', 'Beto']) {
   return { tv, phones, search }
 }
 
+/** Back on LG's remote. */
+export const pressBack = (tv: Page) =>
+  tv.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { keyCode: 461, cancelable: true })))
+
 export const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
