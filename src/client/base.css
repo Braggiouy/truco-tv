@@ -1,0 +1,43 @@
+@import '@fontsource/chango';
+@import '@fontsource-variable/asap';
+
+:root {
+  --hule: #123a5e;
+  --hule-check: rgb(110 175 225 / 9%);
+  --chalk: #f4f7fa;
+  --muted: #b3c9dc;
+  --match-wood: #f0cf94;
+  --match-head: #e5483b;
+  --yolk: #f6c033;
+  --ink: #10263a;
+  --shout: 'Chango', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+/* A checked oilcloth, the kitchen-table kind. */
+body {
+  min-height: 100vh;
+  color: var(--chalk);
+  background-color: var(--hule);
+  background-image: linear-gradient(90deg, var(--hule-check) 50%, transparent 50%),
+    linear-gradient(var(--hule-check) 50%, transparent 50%);
+  background-size: 6rem 6rem;
+  font-family: 'Asap Variable', sans-serif;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+.card {
+  display: block;
+  width: 100%;
+  border-radius: 7%/4.5%;
+  box-shadow: 0 0.2rem 0.5rem rgb(5 20 35 / 45%);
+}

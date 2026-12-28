@@ -1,0 +1,43 @@
+import { CODE_LENGTH, NAME_MAX_LENGTH } from '../protocol'
+
+interface Props {
+  code: string
+  name: string
+  problem: string | null
+  onJoin: (code: string, name: string) => void
+}
+
+export function JoinForm({ code, name, problem, onJoin }: Props) {
+  return (
+    <form
+      className="join"
+      onSubmit={(event) => {
+        event.preventDefault()
+        const data = new FormData(event.currentTarget)
+        onJoin(String(data.get('code')).trim().toUpperCase(), String(data.get('name')).trim())
+      }}
+    >
+      <h1>Truco</h1>
+      {problem && <p role="alert">{problem}</p>}
+      <label>
+        Código de la mesa
+        <input
+          name="code"
+          className="code"
+          defaultValue={code}
+          minLength={CODE_LENGTH}
+          maxLength={CODE_LENGTH}
+          autoCapitalize="characters"
+          autoComplete="off"
+          autoCorrect="off"
+          required
+        />
+      </label>
+      <label>
+        Tu nombre
+        <input name="name" defaultValue={name} maxLength={NAME_MAX_LENGTH} autoComplete="given-name" required />
+      </label>
+      <button className="primary">Sentarme</button>
+    </form>
+  )
+}

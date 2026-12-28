@@ -8,28 +8,40 @@
 ## Where it stands
 
 - [x] Rules engine for both versions
-- [ ] Rooms, phone page and TV page, playable 1v1 in a browser
-- [ ] 2v2, reconnection and rematch
+- [x] Rooms, phone page and TV page, playable 1v1 in a browser, with reconnection and rematch
+- [ ] 2v2
 - [ ] Packages for Android TV, Samsung (Tizen) and LG (webOS)
 - [ ] Card art, sound and animation
 
-## How it will fit together
+## How it fits together
 
 | Part | What it does |
 |---|---|
 | `src/engine` | The rules, with no UI or network. Takes a match and an action, returns the next match |
-| Server | A Cloudflare Worker with one Durable Object per room. It deals and checks every move |
-| TV | React page showing the table. Norigin Spatial Navigation for the menus |
-| Phone | React page opened by scanning the TV's QR code. No app to install |
+| `src/server` | A Cloudflare Worker with one Durable Object per room. It deals and checks every move |
+| `src/tv` | React page showing the table. Norigin Spatial Navigation for the menus |
+| `src/phone` | React page opened by scanning the TV's QR code. No app to install |
+| `src/client` | What both pages share: cards, texts and the connection to the room |
 
 The server sends each screen only what it may see: `tableView` for the TV, `playerView` for a phone.
 
 The rules we play, and the ones still open, are in [docs/rules.md](docs/rules.md).
 
-## Run it
+## Play it at home
 
 ```bash
 npm install
+npm run dev
+```
+
+Open <http://localhost:5173/tv> on the computer, connected to the TV if you like, and scan the QR code with two phones on the same Wi-Fi. If a phone can't open the page, check that the computer's firewall lets Node accept connections.
+
+To try it without phones, open the QR link in two different browsers. Two tabs of the same browser count as one player.
+
+## Check it
+
+```bash
 npm test
 npm run typecheck
+npm run test:e2e    # plays with a TV and two phones in Chrome
 ```

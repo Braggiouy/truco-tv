@@ -1,0 +1,97 @@
+import { expect, test, type Browser, type Page } from '@playwright/test'
+
+const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }
+
+async function sitDown(browser: Browser, url: string, name: string): Promise<Page> {
+  const page = await (await browser.newContext(PHONE)).newPage()
+  await page.goto(url)
+  await page.getByLabel('Tu nombre').fill(name)
+  await page.getByRole('button', { name: 'Sentarme' }).click()
+  await expect(page.getByText('Ya estás en la mesa')).toBeVisible()
+  return page
+}
+
+/** Opens a table on the TV with two players seated. */
+async function openTable(browser: Browser) {
+  const tv = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage()
+  await tv.goto('/tv')
+  const invite = tv.getByRole('link', { name: 'Sentarme a la mesa' })
+  const { search } = new URL((await invite.getAttribute('href'))!)
+  const phones = [await sitDown(browser, `/${search}`, 'Ana'), await sitDown(browser, `/${search}`, 'Beto')]
+  return { tv, phones, search }
+}
+
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+
+/** The phone whose turn it is, and the other one. */
+async function byTurn([ana, beto]: Page[]) {
+  await expect(ana.getByRole('heading')).toHaveText(/Te toca|Esperá/)
+  return (await ana.getByRole('heading').textContent()) === 'Te toca' ? [ana, beto] : [beto, ana]
+}
+
+async function playFirstCard(page: Page) {
+  const card = page.locator('.held').first()
+  await card.click()
+  await card.click()
+}
+
+async function startWithoutFlor(tv: Page) {
+  await button(tv, 'Argentino').click()
+  await button(tv, 'Sin flor').click()
+  await expect(button(tv, 'Sin flor')).toHaveAttribute('aria-pressed', 'true')
+  await button(tv, 'Empezar').click()
+}
+
+test('plays a hand, survives a reload and deals again', async ({ browser }) => {
+  const { tv, phones } = await openTable(browser)
+  await startWithoutFlor(tv)
+
+  const [first, second] = await byTurn(phones)
+  await playFirstCard(first)
+  await expect(tv.locator('.played .card')).toHaveCount(1)
+
+  const labels = (page: Page) => page.locator('.held .card').evaluateAll((cards) => cards.map((card) => card.ariaLabel))
+  const before = await labels(second)
+  await second.reload()
+  await expect(second.locator('.held')).toHaveCount(3)
+  expect(await labels(second)).toEqual(before)
+
+  await button(second, 'Truco').click()
+  await expect(first.getByRole('heading')).toHaveText('Te cantaron truco')
+  await expect(tv.locator('.speech')).toHaveText('¡Truco!')
+  await button(first, 'Quiero').click()
+  await expect(tv.getByText('La mano vale 2')).toBeVisible()
+
+  await button(second, 'Irme al mazo').click()
+  await button(second, 'Tocá de nuevo para irte').click()
+  await expect(tv.getByRole('status')).toHaveText(/suma 2 puntos/)
+  await expect(first.locator('.held')).toHaveCount(3, { timeout: 15_000 })
+  await expect(tv.locator('.played .card')).toHaveCount(0)
+})
+
+test('ends the match and starts a rematch with the remote', async ({ browser }) => {
+  const { tv, phones } = await openTable(browser)
+  await startWithoutFlor(tv)
+
+  const [first, second] = await byTurn(phones)
+  await button(first, 'Falta envido').click()
+  await button(second, 'Quiero').click()
+  await expect(tv.getByRole('heading', { name: /¡Ganó/ })).toBeVisible()
+
+  await tv.keyboard.press('Enter')
+  await expect(tv.getByRole('heading', { name: /¡Ganó/ })).toBeHidden()
+  await byTurn(phones)
+})
+
+test('turns away a third player and an unknown code', async ({ browser }) => {
+  const { search } = await openTable(browser)
+  const page = await (await browser.newContext(PHONE)).newPage()
+  await page.goto(`/${search}`)
+  await page.getByLabel('Tu nombre').fill('Carla')
+  await button(page, 'Sentarme').click()
+  await expect(page.getByRole('alert')).toHaveText('Esa mesa ya está completa.')
+
+  await page.getByLabel('Código de la mesa').fill('AAAA')
+  await button(page, 'Sentarme').click()
+  await expect(page.getByRole('alert')).toHaveText(/No hay ninguna mesa/)
+})

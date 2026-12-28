@@ -1,4 +1,4 @@
-import { envidoValue, type Card } from './cards'
+import type { Card } from './cards'
 import { legalActions, type Action, type Hand, type MatchState, type Seat } from './game'
 
 type PublicHand = Omit<Hand, 'dealt' | 'held' | 'unsungFlores'> & { cardsLeft: number[] }
@@ -12,7 +12,6 @@ export interface TableView extends Omit<MatchState, 'hand'> {
 export interface PlayerView extends TableView {
   seat: Seat
   cards: Card[]
-  envido: number
   actions: Action[]
 }
 
@@ -30,7 +29,6 @@ export function playerView(state: MatchState, seat: Seat): PlayerView {
     ...tableView(state),
     seat,
     cards: state.hand.held[seat],
-    envido: envidoValue(state.hand.dealt[seat], state.hand.muestra),
     actions: legalActions(state, seat),
   }
 }
