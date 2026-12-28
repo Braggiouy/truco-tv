@@ -1,4 +1,4 @@
-import type { Action } from './engine/game'
+import type { Action, Seat } from './engine/game'
 import type { MatchConfig } from './engine/rules'
 import type { PlayerView, TableView } from './engine/view'
 
@@ -10,6 +10,8 @@ export const NAME_MAX_LENGTH = 12
 export type ClientMessage =
   | { type: 'watch' }
   | { type: 'join'; token: string; name: string }
+  /** Swaps places with whoever is there, before the match. */
+  | { type: 'sit'; seat: Seat }
   | { type: 'configure'; config: MatchConfig }
   | { type: 'start' }
   | { type: 'lobby' }
@@ -25,6 +27,8 @@ export type ServerMessage<Match = TableView | PlayerView> =
 export interface RoomView<Match = TableView | PlayerView> {
   version: number
   config: MatchConfig
+  /** The seat of whoever receives this; null for the TV. */
+  seat: Seat | null
   players: ({ name: string; connected: boolean } | null)[]
   match: Match | null
 }

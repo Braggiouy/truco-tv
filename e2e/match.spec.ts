@@ -11,13 +11,15 @@ async function sitDown(browser: Browser, url: string, name: string): Promise<Pag
   return page
 }
 
-/** Opens a table on the TV with two players seated. */
-async function openTable(browser: Browser) {
+/** Opens a table on the TV with everyone seated. */
+async function openTable(browser: Browser, names = ['Ana', 'Beto']) {
   const tv = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage()
   await tv.goto('/tv')
+  if (names.length === 4) await button(tv, 'Dos contra dos').click()
   const invite = tv.getByRole('link', { name: 'Sentarme a la mesa' })
   const { search } = new URL((await invite.getAttribute('href'))!)
-  const phones = [await sitDown(browser, `/${search}`, 'Ana'), await sitDown(browser, `/${search}`, 'Beto')]
+  const phones: Page[] = []
+  for (const name of names) phones.push(await sitDown(browser, `/${search}`, name))
   return { tv, phones, search }
 }
 
@@ -58,7 +60,7 @@ test('plays a hand, survives a reload and deals again', async ({ browser }) => {
 
   await button(second, 'Truco').click()
   await expect(first.getByRole('heading')).toHaveText('Te cantaron truco')
-  await expect(tv.locator('.speech')).toHaveText('¡Truco!')
+  await expect(tv.locator('.speech')).toHaveText(/(Ana|Beto)¡Truco!/)
   await button(first, 'Quiero').click()
   await expect(tv.getByText('La mano vale 2')).toBeVisible()
 
@@ -94,4 +96,34 @@ test('turns away a third player and an unknown code', async ({ browser }) => {
   await page.getByLabel('Código de la mesa').fill('AAAA')
   await button(page, 'Sentarme').click()
   await expect(page.getByRole('alert')).toHaveText(/No hay ninguna mesa/)
+})
+
+test('plays 2v2 with partners facing each other and cards in a cross', async ({ browser }) => {
+  const { tv, phones } = await openTable(browser, ['Ana', 'Beto', 'Carla', 'Diego'])
+  // Ana trades places with Beto, so she plays with Diego.
+  await button(phones[0], 'Beto').click()
+  await expect(tv.locator('.invite li')).toHaveText(['Beto', 'Ana', 'Carla', 'Diego'])
+  await startWithoutFlor(tv)
+  await expect(tv.locator('.scores h2')).toHaveText(['Beto y Carla', 'Ana y Diego'])
+
+  for (let played = 1; played <= 4; played++) {
+    const turn = await Promise.any(
+      phones.map(async (phone) => {
+        await expect(phone.getByRole('heading')).toHaveText('Te toca')
+        return phone
+      }),
+    )
+    await playFirstCard(turn)
+    await expect(tv.locator('.played .card')).toHaveCount(played)
+  }
+
+  const centerOf = async (name: string) => {
+    const box = (await tv.getByRole('region', { name, exact: true }).locator('.throw').boundingBox())!
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  }
+  const [south, east, north, west] = await Promise.all(['Beto', 'Ana', 'Carla', 'Diego'].map(centerOf))
+  expect(north.y).toBeLessThan(east.y)
+  expect(east.y).toBeLessThan(south.y)
+  expect(west.x).toBeLessThan(north.x)
+  expect(north.x).toBeLessThan(east.x)
 })

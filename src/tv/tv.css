@@ -34,8 +34,8 @@ main {
 }
 
 .lobby h1 {
-  margin-bottom: 3rem;
-  font: 10rem/1 var(--shout);
+  margin-bottom: 2.4rem;
+  font: 9rem/1 var(--shout);
 }
 
 .start {
@@ -44,6 +44,11 @@ main {
 
 .start .big-button {
   font-size: 2.2rem;
+}
+
+/* As big as fits inside the safe area. */
+.round {
+  font-size: 0.96rem;
 }
 
 .footer {
@@ -77,6 +82,11 @@ main {
   grid-gap: 1rem;
   padding: 0;
   list-style: none;
+}
+
+
+.invite ul {
+  margin-top: 0.8rem;
 }
 
 .invite li {

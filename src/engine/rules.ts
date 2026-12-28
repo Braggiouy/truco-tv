@@ -2,9 +2,11 @@ export type Variant = 'argentino' | 'uruguayo'
 export type EnvidoCall = 'envido' | 'real-envido' | 'falta-envido'
 export type FlorBid = 'contraflor' | 'con-flor-envido' | 'contraflor-al-resto'
 
+export const PLAYER_COUNTS = [2, 4] as const
+
 export interface MatchConfig {
   variant: Variant
-  players: 2 | 4
+  players: (typeof PLAYER_COUNTS)[number]
   target: number
   flor: boolean
 }
@@ -44,7 +46,8 @@ export const VARIANTS: Record<Variant, VariantRules> = {
   },
 }
 
-export function assertValidConfig({ variant, target, flor }: MatchConfig) {
+export function assertValidConfig({ variant, players, target, flor }: MatchConfig) {
+  if (!PLAYER_COUNTS.includes(players)) throw new Error(`Truco is not played by ${players}`)
   const rules = VARIANTS[variant]
   if (!rules.targets.includes(target)) throw new Error(`${variant} is not played to ${target}`)
   if (!flor && !rules.florIsOptional) throw new Error(`${variant} is always played with flor`)

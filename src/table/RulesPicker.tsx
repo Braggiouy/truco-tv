@@ -1,4 +1,4 @@
-import { VARIANTS, type MatchConfig, type Variant } from '../engine/rules'
+import { PLAYER_COUNTS, VARIANTS, type MatchConfig, type Variant } from '../engine/rules'
 import type { MenuKit } from './button'
 
 const VARIANT_NAMES: Record<Variant, string> = { uruguayo: 'Uruguayo', argentino: 'Argentino' }
@@ -7,10 +7,12 @@ interface Props {
   config: MatchConfig
   onChange: (config: MatchConfig) => void
   kit: MenuKit
+  /** Lets them choose between 1v1 and 2v2. */
+  withPlayers?: boolean
 }
 
-export function RulesPicker({ config, onChange, kit }: Props) {
-  const { variant, target, flor } = config
+export function RulesPicker({ config, onChange, kit, withPlayers = false }: Props) {
+  const { variant, players, target, flor } = config
   const { targets, florIsOptional } = VARIANTS[variant]
   return (
     <div className="options">
@@ -25,6 +27,16 @@ export function RulesPicker({ config, onChange, kit }: Props) {
         kit={kit}
         autoFocus
       />
+      {withPlayers && (
+        <Choice
+          label="Son"
+          options={PLAYER_COUNTS}
+          selected={players}
+          nameOf={(option) => (option === 2 ? 'Uno contra uno' : 'Dos contra dos')}
+          onSelect={(players) => onChange({ ...config, players })}
+          kit={kit}
+        />
+      )}
       <Choice
         label="A"
         options={targets}
@@ -49,7 +61,7 @@ export function RulesPicker({ config, onChange, kit }: Props) {
 
 interface ChoiceProps<Option> {
   label: string
-  options: Option[]
+  options: readonly Option[]
   selected: Option
   nameOf: (option: Option) => string
   onSelect: (option: Option) => void

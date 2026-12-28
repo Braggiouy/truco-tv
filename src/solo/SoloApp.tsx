@@ -7,6 +7,7 @@ import { loadPlayer, savePlayer } from '../phone/player'
 import { NAME_MAX_LENGTH } from '../protocol'
 import { MatchEnd } from '../table/MatchEnd'
 import { RulesPicker } from '../table/RulesPicker'
+import { Scene } from '../table/Scene'
 import { Table } from '../table/Table'
 import { browserKit } from './browserKit'
 import { useSoloMatch, YOU } from './useSoloMatch'
@@ -21,6 +22,7 @@ export function SoloApp() {
   if (!match) {
     return (
       <main className="setup">
+        <Scene variant={config.variant} dimmed />
         <form
           onSubmit={(event) => {
             event.preventDefault()

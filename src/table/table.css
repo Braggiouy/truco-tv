@@ -43,20 +43,25 @@
 
 .table {
   display: grid;
-  grid-template-columns: 21rem 1fr 11rem;
-  grid-gap: 2.5rem;
+  grid-template-columns: 21rem 1fr;
+  grid-gap: 2rem;
+  align-items: center;
   height: 100%;
 }
 
 .table aside {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  padding: 1.6rem 0;
-  border-radius: 0.6rem;
+  border-radius: 0.8rem;
   background: var(--ink);
+  box-shadow: 0 0.6rem 1.6rem rgb(5 20 35 / 45%);
 }
 
-.table aside section {
+.scores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 1.4rem 0;
+}
+
+.scores section {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -64,121 +69,384 @@
   padding: 0 0.6rem;
 }
 
-.table aside section + section {
+.scores section + section {
   border-left: 0.15rem solid var(--hule);
 }
 
-.table h2 {
-  max-width: 100%;
-  overflow: hidden;
-  font-size: 1.8rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.table aside h2 {
+.scores h2 {
   font-size: 1.5rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .matches {
   flex: 1;
   width: 100%;
-  margin: 1rem 0;
+  margin: 1rem 0 0.6rem;
 }
 
 .matches > div {
   display: grid;
-  grid-gap: 0.7rem;
+  grid-gap: 0.5rem;
   justify-content: center;
 }
 
 .matches svg {
   display: block;
-  width: 4.6rem;
+  width: 5rem;
 }
 
-.matches hr {
-  margin: 0.8rem 0;
-  border: 0;
+.matches.to-40 svg {
+  width: 3.9rem;
+}
+
+/* The line between malas and buenas. */
+.matches p {
+  margin: 0.8rem 0.8rem 0.6rem;
   border-top: 0.15rem solid var(--muted);
-}
-
-.points {
-  font: 2.8rem/1 var(--shout);
-}
-
-.felt {
-  display: grid;
-  grid-template-rows: 1fr 1fr auto;
-  grid-gap: 1.6rem;
-}
-
-.player {
-  position: relative;
-  display: grid;
-  grid-template-columns: 12rem 1fr;
-  align-items: center;
-}
-
-.player header p {
   color: var(--muted);
-}
-
-.player.active h2 {
-  color: var(--yolk);
-}
-
-.played {
-  display: grid;
-  grid-template-columns: repeat(3, 11.5rem);
-  grid-gap: 1.2rem;
-}
-
-.slot {
-  height: 17.9rem;
-  border: 0.15rem dashed rgb(179 201 220 / 35%);
-  border-radius: 0.8rem;
-}
-
-.slot .card {
-  animation: play-card 0.25s ease-out;
-}
-
-.slot.lost .card {
-  filter: brightness(0.6);
-}
-
-.speech {
-  position: absolute;
-  z-index: 1;
-  left: 0;
-  bottom: 0.5rem;
-  padding: 0.8rem 1.8rem 1rem;
-  border-radius: 0.6rem;
-  background: var(--yolk);
-  color: var(--ink);
-  font: 3.2rem/1.1 var(--shout);
-  animation: speak 0.2s ease-out;
-}
-
-.status {
-  font-size: 2rem;
-  font-weight: 650;
-}
-
-.deck {
-  align-self: center;
+  font-size: 1.1rem;
   text-align: center;
 }
 
-.deck p {
-  margin-top: 0.8rem;
+.match {
+  animation: lay-match 0.35s ease-out;
 }
 
-.deck .stake {
-  margin-top: 2.4rem;
+.points {
+  color: var(--muted);
+  font-size: 1.4rem;
+  font-weight: 650;
+}
+
+.news {
+  min-height: 7.4rem;
+  padding: 1.1rem 1.4rem;
+  border-top: 0.15rem solid var(--hule);
+}
+
+.status {
+  font-size: 1.6rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.stake {
+  margin-top: 0.4rem;
   color: var(--yolk);
   font-weight: 650;
+}
+
+/* The table is measured in em, so each page sets its size with font-size. It is 50em across. */
+.round {
+  position: relative;
+  justify-self: center;
+  width: 50em;
+  height: 50em;
+  border-radius: 50%;
+  background-color: #9a6236;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgb(60 30 10 / 35%) 0 0.12em,
+    transparent 0.12em 2.1em,
+    rgb(255 220 170 / 10%) 2.1em 4.2em
+  );
+  box-shadow:
+    inset 0 0 0 0.35em #6d4122,
+    0 1em 0 #5a3319,
+    0 2em 2.5em rgb(5 20 35 / 55%);
+}
+
+/* The oilcloth: celeste in Uruguay, bodegón red in Argentina. */
+.round::before {
+  content: '';
+  position: absolute;
+  top: 2em;
+  right: 2em;
+  bottom: 2em;
+  left: 2em;
+  border-radius: 50%;
+  background-color: var(--cloth);
+  background-image: linear-gradient(90deg, var(--cloth-check) 50%, transparent 50%),
+    linear-gradient(var(--cloth-check) 50%, transparent 50%);
+  background-position: center;
+  background-size: 4em 4em;
+  box-shadow: 0 0.2em 0.5em rgb(40 20 5 / 60%);
+}
+
+.round.uruguayo {
+  --cloth: #2f7fb5;
+  --cloth-check: rgb(255 255 255 / 14%);
+}
+
+.round.argentino {
+  --cloth: #a8322d;
+  --cloth-check: rgb(255 240 225 / 15%);
+}
+
+.treat {
+  position: absolute;
+  width: 7.4em;
+  height: 7.4em;
+  filter: drop-shadow(0 0.3em 0.25em rgb(20 10 5 / 45%));
+}
+
+.treat-0 {
+  top: 6.1em;
+  left: 8em;
+}
+
+.treat-1 {
+  top: 6.1em;
+  right: 8em;
+}
+
+.treat-2 {
+  bottom: 6.1em;
+  left: 8em;
+}
+
+.treat-3 {
+  bottom: 6.1em;
+  right: 8em;
+}
+
+/* With nobody on the sides there is room to spread things out. */
+.players-2 .treat {
+  width: 9em;
+  height: 9em;
+}
+
+.players-2 .treat-0,
+.players-2 .treat-1 {
+  top: 11em;
+}
+
+.players-2 .treat-2,
+.players-2 .treat-3 {
+  bottom: 11em;
+}
+
+.players-2 .treat-0,
+.players-2 .treat-2 {
+  left: 5em;
+}
+
+.players-2 .treat-1,
+.players-2 .treat-3 {
+  right: 5em;
+}
+
+.deck {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6.2em;
+  margin: -4.8em 0 0 -3.1em;
+}
+
+/* Face up under the deck, sticking out across it. */
+.muestra-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  transform: translateX(-3.4em) rotate(-90deg);
+}
+
+.deck > .card {
+  position: relative;
+  transform: translateX(2.6em);
+}
+
+.players-2 .muestra-card {
+  transform: translateX(-4.6em);
+}
+
+.players-2 .deck > .card:not(:only-child) {
+  transform: translateX(3em);
+}
+
+.deck > .card:only-child {
+  transform: none;
+}
+
+.place {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+
+.played {
+  position: absolute;
+  --spread: 4.4em;
+}
+
+.players-2 .played {
+  --spread: 5.4em;
+}
+
+.south .played {
+  transform: translateY(13em);
+}
+
+.north .played {
+  transform: translateY(-13em);
+}
+
+.east .played {
+  transform: translateX(15em) rotate(-90deg);
+}
+
+.west .played {
+  transform: translateX(-15em) rotate(90deg);
+}
+
+.throw {
+  position: absolute;
+  top: -5.8em;
+  left: -3.75em;
+  width: 7.5em;
+}
+
+.throw-0 {
+  transform: translateX(calc(-1 * var(--spread))) rotate(-4deg);
+}
+
+.throw-1 {
+  transform: rotate(1deg);
+}
+
+.throw-2 {
+  transform: translateX(var(--spread)) rotate(5deg);
+}
+
+.throw .card {
+  animation: throw-card 0.3s ease-out;
+}
+
+.throw.lost .card {
+  filter: brightness(0.6);
+}
+
+.name {
+  position: absolute;
+  padding: 0.2em 0.8em 0.3em;
+  border-radius: 2em;
+  background: var(--ink);
+  font-size: 1.55em;
+  font-weight: 650;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+.name span {
+  margin-left: 0.5em;
+  font-size: 0.75em;
+  font-weight: 450;
+}
+
+.name.active {
+  background: var(--yolk);
+  color: var(--ink);
+}
+
+.south .name {
+  top: 13.5em;
+}
+
+.north .name {
+  top: -13.5em;
+}
+
+.east .name,
+.west .name {
+  top: -6.3em;
+}
+
+.east .name {
+  left: 9.7em;
+}
+
+.west .name {
+  left: -9.7em;
+}
+
+/* A comic bubble over the player's own side, with its tail towards them. */
+.speech {
+  position: absolute;
+  z-index: 2;
+  min-width: 11em;
+  padding: 0.6em 1.4em 1em;
+  border-radius: 1.6em;
+  background: #fffef9;
+  color: var(--ink);
+  box-shadow: 0 0.4em 1em rgb(20 10 5 / 55%);
+  text-align: center;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  animation: speak 0.2s ease-out;
+}
+
+.speech::after {
+  content: '';
+  position: absolute;
+  border: 1.3em solid transparent;
+}
+
+.speech strong {
+  display: block;
+  color: #b3262b;
+  font-size: 1.5em;
+  line-height: 1.2;
+}
+
+.speech span {
+  display: block;
+  font: 2.7em/1.15 var(--shout);
+}
+
+.south .speech {
+  top: 20.3em;
+}
+
+.south .speech::after {
+  top: 100%;
+  left: calc(50% - 1.3em);
+  border-top-color: #fffef9;
+}
+
+.north .speech {
+  top: -20.3em;
+}
+
+.north .speech::after {
+  bottom: 100%;
+  left: calc(50% - 1.3em);
+  border-bottom-color: #fffef9;
+}
+
+.east .speech {
+  top: -10.2em;
+  left: 17em;
+}
+
+.east .speech::after {
+  top: calc(50% - 1.3em);
+  left: 100%;
+  border-left-color: #fffef9;
+}
+
+.west .speech {
+  top: -10.2em;
+  left: -17em;
+}
+
+.west .speech::after {
+  top: calc(50% - 1.3em);
+  right: 100%;
+  border-right-color: #fffef9;
 }
 
 .match-end {
@@ -200,20 +468,27 @@
   margin: 0 0.8rem;
 }
 
-@keyframes play-card {
+@keyframes throw-card {
   from {
-    transform: translateY(-2rem) rotate(-4deg);
+    transform: translateY(6em) rotate(-14deg);
+  }
+}
+
+@keyframes lay-match {
+  from {
+    opacity: 0;
   }
 }
 
 @keyframes speak {
   from {
-    transform: scale(0.7);
+    transform: translate(-50%, -50%) scale(0.7);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .slot .card,
+  .throw .card,
+  .match,
   .speech {
     animation: none;
   }

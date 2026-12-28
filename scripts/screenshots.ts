@@ -39,24 +39,35 @@ async function untilCardsPlayed(count: number, table: Page, players: Page[]) {
   }
 }
 
-async function tvAndPhone() {
-  const tv = await open(WIDE, '/tv')
-  const { search } = new URL((await tv.getByRole('link').getAttribute('href'))!)
+async function tv(variant: 'Uruguayo' | 'Argentino') {
+  const table = await open(WIDE, '/tv')
+  await button(table, variant).click()
+  await button(table, 'Dos contra dos').click()
+  const { search } = new URL((await table.locator('.invite a').getAttribute('href'))!)
   const phones: Page[] = []
-  for (const name of ['Ana', 'Beto']) {
+  for (const name of ['Ana', 'Beto', 'Carla', 'Diego']) {
     const phone = await open(PHONE, `/${search}`)
     await phone.getByLabel('Tu nombre').fill(name)
     await button(phone, 'Sentarme').click()
     await phone.getByText('Ya estás en la mesa').waitFor()
     phones.push(phone)
   }
-  await button(tv, 'Empezar').click()
+  await button(table, 'Empezar').click()
   await phones[0].locator('.held').first().waitFor()
-  const isFirst = await phones[0].locator('.held:enabled').first().isVisible()
-  await save(phones[isFirst ? 0 : 1], 'phone')
-  await untilCardsPlayed(3, tv, phones)
-  await tv.waitForTimeout(500)
-  await save(tv, 'tv')
+  await table.waitForTimeout(300)
+  if (variant === 'Uruguayo') await saveTurn(phones)
+  await untilCardsPlayed(6, table, phones)
+  for (const phone of phones) {
+    if (await button(phone, 'Truco').isVisible()) await button(phone, 'Truco').click()
+  }
+  await table.waitForTimeout(500)
+  await save(table, `tv-${variant.toLowerCase()}`)
+}
+
+async function saveTurn(phones: Page[]) {
+  for (const phone of phones) {
+    if (await phone.locator('.held:enabled').first().isVisible()) return save(phone, 'phone')
+  }
 }
 
 async function solo() {
@@ -68,5 +79,5 @@ async function solo() {
   await save(page, 'solo')
 }
 
-await Promise.all([tvAndPhone(), solo()])
+await Promise.all([tv('Uruguayo'), tv('Argentino'), solo()])
 await browser.close()
