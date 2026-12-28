@@ -6,8 +6,15 @@ import { Table } from './Table'
 
 const STORAGE_KEY = 'truco-room'
 
+const RETRY_DELAY = 5_000
+
+/** Keeps trying, since a TV may open the game before it is online. */
 async function createRoom(): Promise<string> {
-  const response = await fetch('/api/rooms', { method: 'POST' })
+  const response = await fetch('/api/rooms', { method: 'POST' }).catch(() => null)
+  if (!response?.ok) {
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY))
+    return createRoom()
+  }
   const { code } = (await response.json()) as { code: string }
   sessionStorage.setItem(STORAGE_KEY, code)
   return code
