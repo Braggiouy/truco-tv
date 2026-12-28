@@ -1,0 +1,223 @@
+/* Everything scales with the window, so the table and your cards always fit without scrolling. */
+html {
+  font-size: min(100vw / 90, 100vh / 52);
+}
+
+body {
+  font-size: 1.4rem;
+}
+
+#root {
+  position: relative;
+  min-height: 100vh;
+}
+
+.big-button {
+  cursor: pointer;
+}
+
+.big-button:focus-visible {
+  outline: 0.35rem solid var(--yolk);
+}
+
+.setup {
+  display: grid;
+  align-content: center;
+  min-height: 100vh;
+  max-width: 60rem;
+  margin: auto;
+  padding: 2rem;
+}
+
+.setup form {
+  display: grid;
+  gap: 2rem;
+  justify-items: start;
+}
+
+.setup h1 {
+  font: 8rem/1 var(--shout);
+}
+
+.setup label {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.setup input {
+  width: 24rem;
+  max-width: 100%;
+  padding: 0.8rem 1rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: var(--chalk);
+  color: var(--ink);
+}
+
+.setup .start {
+  background: var(--yolk);
+  color: var(--ink);
+  font-size: 1.8rem;
+}
+
+.solo {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 1.5rem;
+  max-width: 90rem;
+  height: 100vh;
+  margin: auto;
+  padding: 1.5rem 2rem;
+}
+
+.solo .played {
+  grid-template-columns: repeat(3, 7.4rem);
+}
+
+.solo .slot {
+  height: 11.6rem;
+}
+
+/* The rival sits across the table, your row is next to your cards. */
+.solo .player:first-child {
+  order: 1;
+}
+
+.solo .status {
+  order: 2;
+}
+
+.solo .felt {
+  grid-gap: 1rem;
+}
+
+.solo .speech {
+  left: 38rem;
+  bottom: auto;
+  max-width: 15rem;
+  font-size: 2.2rem;
+}
+
+.solo .matches svg {
+  width: 3.2rem;
+}
+
+.solo .deck {
+  width: 8rem;
+}
+
+.solo .hand {
+  grid-template: 'text cards calls' 1fr 'hint cards calls' auto / 18.5rem 1fr 28rem;
+  align-items: center;
+  gap: 0.5rem 2.5rem;
+}
+
+.solo .hand header {
+  grid-area: text;
+  padding: 0;
+}
+
+/* It is already on the table. */
+.solo .hand .muestra {
+  display: none;
+}
+
+.solo .cards {
+  grid-area: cards;
+  padding-top: 1.5rem;
+}
+
+.solo .held {
+  flex: 0 0 8.6rem;
+  cursor: pointer;
+}
+
+.solo .held:disabled {
+  cursor: default;
+}
+
+.solo .hint {
+  grid-area: hint;
+  text-align: left;
+}
+
+.solo .calls {
+  grid-area: calls;
+}
+
+.solo .action {
+  cursor: pointer;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  html {
+    font-size: min(100vw / 32, 100vh / 72);
+  }
+
+  .setup .options {
+    grid-template-columns: 1fr;
+    grid-gap: 0.5rem;
+  }
+
+  .setup h1 {
+    font-size: 6rem;
+  }
+
+  .solo {
+    max-width: 34rem;
+    padding: 1rem;
+  }
+
+  .solo .table {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    grid-gap: 1rem;
+  }
+
+  .solo .table aside {
+    padding: 0.6rem 0;
+  }
+
+  .solo .table .matches,
+  .solo .deck {
+    display: none;
+  }
+
+  .solo .player {
+    grid-template-columns: 6rem 1fr;
+  }
+
+  .solo .played {
+    grid-template-columns: repeat(3, 6.6rem);
+    grid-gap: 0.6rem;
+  }
+
+  .solo .slot {
+    height: 10.4rem;
+  }
+
+  .solo .speech {
+    left: 0;
+    bottom: 0;
+    max-width: none;
+  }
+
+  .solo .hand {
+    display: grid;
+    grid-template: 'text' auto 'cards' auto 'hint' auto 'calls' auto / 1fr;
+    gap: 0.4rem;
+  }
+
+  .solo .hand .muestra {
+    display: block;
+    width: 3.6rem;
+  }
+
+  .solo .hand header {
+    min-height: 7rem;
+  }
+
+  .solo .hint {
+    text-align: center;
+  }
+}

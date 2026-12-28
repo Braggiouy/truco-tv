@@ -21,13 +21,15 @@ const COMMON_RANKS: Rank[] = [3, 2, 1, 12, 11, 10, 7, 6, 5, 4]
 
 export const sameCard = (a: Card, b: Card) => a.rank === b.rank && a.suit === b.suit
 
-export function shuffledDeck(random: () => number): Card[] {
-  const deck = SUITS.flatMap((suit) => RANKS.map((rank) => ({ rank, suit })))
-  for (let i = deck.length - 1; i > 0; i--) {
+export const DECK: Card[] = SUITS.flatMap((suit) => RANKS.map((rank) => ({ rank, suit })))
+
+export function shuffled(cards: Card[], random: () => number): Card[] {
+  const result = [...cards]
+  for (let i = result.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1))
-    ;[deck[i], deck[j]] = [deck[j], deck[i]]
+    ;[result[i], result[j]] = [result[j], result[i]]
   }
-  return deck
+  return result
 }
 
 /** Position among the piezas (0 is the strongest), or -1. When the muestra is a pieza, its 12 stands in for it. */

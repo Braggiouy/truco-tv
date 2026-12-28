@@ -1,0 +1,70 @@
+import { useState } from 'react'
+import { Hand } from '../client/Hand'
+import type { MatchConfig } from '../engine/rules'
+import { playerView, tableView } from '../engine/view'
+import { loadPlayer, savePlayer } from '../phone/player'
+import { NAME_MAX_LENGTH } from '../protocol'
+import { MatchEnd } from '../table/MatchEnd'
+import { RulesPicker } from '../table/RulesPicker'
+import { Table } from '../table/Table'
+import { browserKit } from './browserKit'
+import { useSoloMatch, YOU } from './useSoloMatch'
+
+const BOT_NAME = 'Tito'
+
+export function SoloApp() {
+  const [player, setPlayer] = useState(loadPlayer)
+  const [config, setConfig] = useState<MatchConfig>({ variant: 'uruguayo', players: 2, target: 30, flor: true })
+  const { match, version, start, play, leave } = useSoloMatch()
+
+  if (!match) {
+    return (
+      <main className="setup">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            savePlayer(player)
+            start(config)
+          }}
+        >
+          <h1>Truco</h1>
+          <p>Jugás contra {BOT_NAME}, la máquina. No ve tus cartas.</p>
+          <label>
+            Tu nombre
+            <input
+              value={player.name}
+              onChange={(event) => setPlayer({ ...player, name: event.target.value })}
+              maxLength={NAME_MAX_LENGTH}
+              autoComplete="given-name"
+              required
+            />
+          </label>
+          <RulesPicker config={config} onChange={setConfig} kit={browserKit} />
+          <button className="big-button start">Empezar</button>
+        </form>
+      </main>
+    )
+  }
+
+  const players = [player.name, BOT_NAME].map((name) => ({ name, connected: true }))
+  return (
+    <main className="solo">
+      <Table players={players} version={version} match={tableView(match)}>
+        {match.winner !== null && (
+          <MatchEnd
+            winner={players[match.winner].name}
+            onRematch={() => start(config)}
+            onChangeRules={leave}
+            kit={browserKit}
+          />
+        )}
+      </Table>
+      <Hand
+        key={version}
+        match={playerView(match, YOU)}
+        names={players.map(({ name }) => name)}
+        onAction={play}
+      />
+    </main>
+  )
+}

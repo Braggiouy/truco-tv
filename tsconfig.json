@@ -21,7 +21,8 @@
   "include": [
     "src",
     "e2e",
-    "*.config.ts"
+    "*.config.ts",
+    "scripts"
   ],
   "exclude": [
     "src/server"

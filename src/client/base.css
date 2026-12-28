@@ -41,3 +41,26 @@ input {
   border-radius: 7%/4.5%;
   box-shadow: 0 0.2rem 0.5rem rgb(5 20 35 / 45%);
 }
+
+.action {
+  min-height: 3.25rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--muted);
+  border-radius: 0.5rem;
+  background: var(--hule);
+  font-size: 1.125rem;
+  font-weight: 650;
+  touch-action: manipulation;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--yolk);
+  outline-offset: 2px;
+}
+
+.action.primary {
+  border-color: var(--yolk);
+  background: var(--yolk);
+  color: var(--ink);
+}

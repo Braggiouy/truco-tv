@@ -1,0 +1,220 @@
+.big-button {
+  padding: 0.8rem 1.8rem;
+  border: 0.2rem solid transparent;
+  border-radius: 0.6rem;
+  background: var(--ink);
+  font-weight: 650;
+}
+
+.big-button[aria-pressed='true'] {
+  background: var(--chalk);
+  color: var(--ink);
+}
+
+.big-button[aria-pressed='true']::before {
+  content: '✓ ';
+  /* Not read aloud: aria-pressed already says it. */
+  content: '✓ ' / '';
+}
+
+.big-button:disabled {
+  border-color: var(--muted);
+  background: none;
+  color: var(--muted);
+}
+
+/* The only solid yellow on the screen is where the remote is. */
+.big-button.focused {
+  background: var(--yolk);
+  color: var(--ink);
+  transform: scale(1.08);
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  grid-gap: 1.6rem;
+  align-items: center;
+}
+
+.options button {
+  margin-right: 1.2rem;
+}
+
+.table {
+  display: grid;
+  grid-template-columns: 21rem 1fr 11rem;
+  grid-gap: 2.5rem;
+  height: 100%;
+}
+
+.table aside {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 1.6rem 0;
+  border-radius: 0.6rem;
+  background: var(--ink);
+}
+
+.table aside section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 0 0.6rem;
+}
+
+.table aside section + section {
+  border-left: 0.15rem solid var(--hule);
+}
+
+.table h2 {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 1.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table aside h2 {
+  font-size: 1.5rem;
+}
+
+.matches {
+  flex: 1;
+  width: 100%;
+  margin: 1rem 0;
+}
+
+.matches > div {
+  display: grid;
+  grid-gap: 0.7rem;
+  justify-content: center;
+}
+
+.matches svg {
+  display: block;
+  width: 4.6rem;
+}
+
+.matches hr {
+  margin: 0.8rem 0;
+  border: 0;
+  border-top: 0.15rem solid var(--muted);
+}
+
+.points {
+  font: 2.8rem/1 var(--shout);
+}
+
+.felt {
+  display: grid;
+  grid-template-rows: 1fr 1fr auto;
+  grid-gap: 1.6rem;
+}
+
+.player {
+  position: relative;
+  display: grid;
+  grid-template-columns: 12rem 1fr;
+  align-items: center;
+}
+
+.player header p {
+  color: var(--muted);
+}
+
+.player.active h2 {
+  color: var(--yolk);
+}
+
+.played {
+  display: grid;
+  grid-template-columns: repeat(3, 11.5rem);
+  grid-gap: 1.2rem;
+}
+
+.slot {
+  height: 17.9rem;
+  border: 0.15rem dashed rgb(179 201 220 / 35%);
+  border-radius: 0.8rem;
+}
+
+.slot .card {
+  animation: play-card 0.25s ease-out;
+}
+
+.slot.lost .card {
+  filter: brightness(0.6);
+}
+
+.speech {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  bottom: 0.5rem;
+  padding: 0.8rem 1.8rem 1rem;
+  border-radius: 0.6rem;
+  background: var(--yolk);
+  color: var(--ink);
+  font: 3.2rem/1.1 var(--shout);
+  animation: speak 0.2s ease-out;
+}
+
+.status {
+  font-size: 2rem;
+  font-weight: 650;
+}
+
+.deck {
+  align-self: center;
+  text-align: center;
+}
+
+.deck p {
+  margin-top: 0.8rem;
+}
+
+.deck .stake {
+  margin-top: 2.4rem;
+  color: var(--yolk);
+  font-weight: 650;
+}
+
+.match-end {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  background: rgb(16 38 58 / 90%);
+}
+
+.match-end h1 {
+  margin-bottom: 3rem;
+  font: 7rem/1.1 var(--shout);
+}
+
+.match-end button {
+  margin: 0 0.8rem;
+}
+
+@keyframes play-card {
+  from {
+    transform: translateY(-2rem) rotate(-4deg);
+  }
+}
+
+@keyframes speak {
+  from {
+    transform: scale(0.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot .card,
+  .speech {
+    animation: none;
+  }
+}

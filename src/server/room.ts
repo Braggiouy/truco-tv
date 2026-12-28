@@ -3,7 +3,7 @@ import { applyAction, createMatch, nextHand, type MatchState, type Seat } from '
 import { assertValidConfig, type MatchConfig } from '../engine/rules'
 import { playerView, tableView } from '../engine/view'
 import { NAME_MAX_LENGTH, type ClientMessage, type RoomView, type ServerMessage } from '../protocol'
-import { random } from './random'
+import { random } from '../random'
 import type { Env } from './worker'
 
 interface RoomState {

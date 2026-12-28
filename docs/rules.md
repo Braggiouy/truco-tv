@@ -25,7 +25,7 @@ The point values live in `src/engine/rules.ts`; the rest is in `cards.ts` and `g
 | Rule | We play |
 |---|---|
 | Match | 15 or 30 |
-| Flor | On or off, chosen before the match |
+| Flor | Off unless you turn it on before the match |
 | Flor against flor | The second team refuses, or calls contraflor or contraflor al resto |
 | Refusing a flor **?** | 4 (their 3 plus 1) |
 | Contraflor **?** | 6. Refused: 4 |

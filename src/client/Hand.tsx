@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { CardFace } from '../client/CardFace'
-import { offerName, pendingCall } from '../client/texts'
+import { CardFace } from './CardFace'
+import { offerName, pendingCall } from './texts'
 import { envidoValue, florValue, hasFlor, sameCard, type Card } from '../engine/cards'
 import { teamOf, type Action } from '../engine/game'
 import type { PlayerView } from '../engine/view'
+import './hand.css'
 
 interface Props {
   match: PlayerView
@@ -22,7 +23,7 @@ export function Hand({ match, names, onAction }: Props) {
   const canPlay = actions.some(({ type }) => type === 'card')
 
   return (
-    <>
+    <section className="hand">
       <header>
         <h1>{headline(match, names)}</h1>
         {cards.length === 3 && <p>{tantos(cards, hand.muestra, config.flor)}</p>}
@@ -59,18 +60,18 @@ export function Hand({ match, names, onAction }: Props) {
         {calls.map((action) => {
           const name = offerName(action, hand)
           return (
-            <button key={name} className={action.type === 'quiero' ? 'primary' : ''} onClick={() => onAction(action)}>
+            <button key={name} className={action.type === 'quiero' ? 'action primary' : 'action'} onClick={() => onAction(action)}>
               {name}
             </button>
           )
         })}
         {canFold && (
-          <button className="fold" onClick={() => confirm({ type: 'mazo' }, chosen?.type === 'mazo')}>
+          <button className="action fold" onClick={() => confirm({ type: 'mazo' }, chosen?.type === 'mazo')}>
             {chosen?.type === 'mazo' ? 'Tocá de nuevo para irte' : 'Irme al mazo'}
           </button>
         )}
       </div>
-    </>
+    </section>
   )
 }
 

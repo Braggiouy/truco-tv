@@ -1,15 +1,11 @@
-import { setFocus } from '@noriginmedia/norigin-spatial-navigation'
 import qrcode from 'qrcode-generator'
-import { useEffect, useMemo } from 'react'
-import { VARIANTS, type MatchConfig, type Variant } from '../engine/rules'
+import { useMemo } from 'react'
 import type { TableView } from '../engine/view'
 import type { ClientMessage, RoomView } from '../protocol'
-import { FocusButton } from './FocusButton'
+import { RulesPicker } from '../table/RulesPicker'
+import { FocusButton, remoteKit } from './remoteKit'
 
 declare const __LAN_ORIGIN__: string | null
-
-const START_KEY = 'start'
-const VARIANT_NAMES: Record<Variant, string> = { uruguayo: 'Uruguayo', argentino: 'Argentino' }
 
 const joinOrigin = location.hostname === 'localhost' ? (__LAN_ORIGIN__ ?? location.origin) : location.origin
 
@@ -22,51 +18,18 @@ interface Props {
 export function Lobby({ code, room, send }: Props) {
   const { config, players } = room
   const missing = players.filter((player) => player === null).length
-  const configure = (changes: Partial<MatchConfig>) =>
-    send({ type: 'configure', config: { ...config, ...changes } })
-
-  useEffect(() => void setFocus(START_KEY), [])
 
   return (
     <main className="lobby">
       <section>
         <h1>Truco</h1>
-        <div className="options">
-          <span>Se juega</span>
-          <div>
-            {(Object.keys(VARIANT_NAMES) as Variant[]).map((variant) => (
-              <FocusButton
-                key={variant}
-                selected={config.variant === variant}
-                onPress={() => configure({ variant, target: 30, flor: true })}
-              >
-                {VARIANT_NAMES[variant]}
-              </FocusButton>
-            ))}
-          </div>
-          <span>A</span>
-          <div>
-            {VARIANTS[config.variant].targets.map((target) => (
-              <FocusButton key={target} selected={config.target === target} onPress={() => configure({ target })}>
-                {target} puntos
-              </FocusButton>
-            ))}
-          </div>
-          {VARIANTS[config.variant].florIsOptional && (
-            <>
-              <span>Flor</span>
-              <div>
-                {[true, false].map((flor) => (
-                  <FocusButton key={String(flor)} selected={config.flor === flor} onPress={() => configure({ flor })}>
-                    {flor ? 'Con flor' : 'Sin flor'}
-                  </FocusButton>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
+        <RulesPicker
+          config={config}
+          onChange={(config) => send({ type: 'configure', config })}
+          kit={remoteKit}
+        />
         <div className="start">
-          <FocusButton focusKey={START_KEY} disabled={missing > 0} onPress={() => send({ type: 'start' })}>
+          <FocusButton autoFocus disabled={missing > 0} onPress={() => send({ type: 'start' })}>
             {missing === 0 ? 'Empezar' : missing === 1 ? 'Falta un jugador' : `Faltan ${missing} jugadores`}
           </FocusButton>
         </div>

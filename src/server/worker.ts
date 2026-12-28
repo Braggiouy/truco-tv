@@ -1,5 +1,5 @@
 import { CODE_LENGTH, CODE_LETTERS } from '../protocol'
-import { random } from './random'
+import { random } from '../random'
 import type { Room } from './room'
 
 export { Room } from './room'
