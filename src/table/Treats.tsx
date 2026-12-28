@@ -14,12 +14,15 @@ const Mate = ({ gourd, band }: { gourd: string; band: string }) => (
   </>
 )
 
+/** With the Uruguayan flag. */
 const Termo = (
   <>
     <path d="M33 30H67V90Q67 96 61 96H39Q33 96 33 90Z" fill="#8d99a3" />
     <path d="M39 34H46V90H39Z" fill="#c3ccd3" />
-    <path d="M33 50H67V68H33Z" fill="#5aa9dd" />
-    <path d="M33 56H67V62H33Z" fill="#fff" />
+    <path d="M33 44H67V71H33Z" fill="#fff" />
+    <path d="M33 48.5H67M33 54.5H67M33 60.5H67M33 66.5H67" stroke="#0038a8" strokeWidth="3" />
+    <path d="M33 44H48V59H33Z" fill="#fff" />
+    <circle cx="40.5" cy="51.5" r="4" fill="#fcd116" stroke="#e0a010" strokeWidth="3" strokeDasharray="1.6 1.55" />
     <path d="M37 30V22H63V30Z" fill="#59636c" />
     <path d="M40 22V8Q40 4 44 4H56Q60 4 60 8V22Z" fill="#2c343b" />
     <path d="M67 38Q84 40 82 60T67 80" stroke="#59636c" strokeWidth="6" fill="none" />
