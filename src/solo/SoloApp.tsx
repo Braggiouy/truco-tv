@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Footer } from '../client/Footer'
 import { Hand } from '../client/Hand'
+import { BOT_NAME } from '../engine/bot'
 import type { MatchConfig } from '../engine/rules'
 import { playerView, tableView } from '../engine/view'
 import { loadPlayer, savePlayer } from '../phone/player'
@@ -11,8 +12,6 @@ import { Scene } from '../table/Scene'
 import { Table } from '../table/Table'
 import { browserKit } from './browserKit'
 import { useSoloMatch, YOU } from './useSoloMatch'
-
-const BOT_NAME = 'Tito'
 
 export function SoloApp() {
   const [player, setPlayer] = useState(loadPlayer)

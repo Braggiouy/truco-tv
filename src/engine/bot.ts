@@ -1,9 +1,12 @@
 import { DECK, envidoValue, florValue, hasFlor, sameCard, shuffled, trickStrength, type Card } from './cards'
 import { applyAction, envidoPoints, rivalOf, teamOf, type Action, type MatchState, type Seat } from './game'
 import type { EnvidoCall } from './rules'
-import type { PlayerView } from './view'
+import { playerView, type PlayerView } from './view'
 
 type Random = () => number
+
+export const BOT_NAME = 'Tito'
+export const BOT_THINKING_TIME = 1_300
 
 const WORLDS = 40
 const FLOR_WORLDS = 1500
@@ -22,6 +25,10 @@ export function chooseAction(view: PlayerView, random: Random): Action {
   if (hand.truco) return answerTruco(view, random)
   return takeTurn(view, random)
 }
+
+/** The match after the bot, sitting there, makes its move. */
+export const playAsBot = (match: MatchState, seat: Seat, random: Random): MatchState =>
+  applyAction(match, seat, chooseAction(playerView(match, seat), random))
 
 function takeTurn(view: PlayerView, random: Random): Action {
   const { card, chance } = bestCard(view, random)
