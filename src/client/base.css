@@ -35,6 +35,19 @@ input {
   color: inherit;
 }
 
+.footer {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.footer a {
+  color: inherit;
+}
+
+.footer span {
+  margin-left: 0.75em;
+}
+
 .card {
   display: block;
   width: 100%;

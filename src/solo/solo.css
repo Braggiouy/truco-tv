@@ -22,7 +22,9 @@ body {
 
 .setup {
   display: grid;
-  align-content: center;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  gap: 2rem;
   min-height: 100vh;
   max-width: 60rem;
   margin: auto;
@@ -33,6 +35,10 @@ body {
   display: grid;
   gap: 2rem;
   justify-items: start;
+}
+
+.setup .footer {
+  font-size: 1.1rem;
 }
 
 .setup h1 {

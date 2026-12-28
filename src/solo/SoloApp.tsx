@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Footer } from '../client/Footer'
 import { Hand } from '../client/Hand'
 import type { MatchConfig } from '../engine/rules'
 import { playerView, tableView } from '../engine/view'
@@ -42,6 +43,7 @@ export function SoloApp() {
           <RulesPicker config={config} onChange={setConfig} kit={browserKit} />
           <button className="big-button start">Empezar</button>
         </form>
+        <Footer />
       </main>
     )
   }

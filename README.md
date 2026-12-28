@@ -70,7 +70,10 @@ npm run screenshots # updates the pictures above, with the game running
 
 ## Deploy
 
+Raise the version first: it shows at the bottom of the menus, so you can tell which one is live.
+
 ```bash
+npm version minor --no-git-tag-version
 npx cf auth login   # once
 npx cf deploy
 BASE_URL=https://truco-tv.bruno-aggierni.workers.dev npm run test:e2e
