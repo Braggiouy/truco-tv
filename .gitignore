@@ -5,3 +5,7 @@ dist
 test-results
 playwright-report
 .cloudflare
+*.wgt
+*.ipk
+.manifest.tmp
+.sign
