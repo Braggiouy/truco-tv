@@ -42,7 +42,7 @@ async function untilCardsPlayed(count: number, table: Page, players: Page[]) {
 async function tv(variant: 'Uruguayo' | 'Argentino') {
   const table = await open(WIDE, '/tv')
   await button(table, variant).click()
-  await button(table, 'Dos contra dos').click()
+  await button(table, '2 contra 2').click()
   const { search } = new URL((await table.locator('.invite a').getAttribute('href'))!)
   const phones: Page[] = []
   for (const name of ['Ana', 'Beto', 'Carla', 'Diego']) {

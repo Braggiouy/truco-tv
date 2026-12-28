@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react'
-import { chooseAction } from '../engine/bot'
+import { BOT_THINKING_TIME, playAsBot } from '../engine/bot'
 import { applyAction, createMatch, legalActions, nextHand, type Action, type MatchState } from '../engine/game'
 import type { MatchConfig } from '../engine/rules'
-import { playerView } from '../engine/view'
 import { random } from '../random'
 
 export const YOU = 0
-export const BOT = 1
+const BOT = 1
 
-const BOT_THINKING_TIME = 1_300
 const NEXT_HAND_DELAY = 5_000
 
 /** A match against the bot, played entirely in this page. */
@@ -25,10 +23,7 @@ export function useSoloMatch() {
     const step = match.hand.over
       ? { delay: NEXT_HAND_DELAY, next: () => nextHand(match, random) }
       : legalActions(match, BOT).length > 0
-        ? {
-            delay: BOT_THINKING_TIME,
-            next: () => applyAction(match, BOT, chooseAction(playerView(match, BOT), random)),
-          }
+        ? { delay: BOT_THINKING_TIME, next: () => playAsBot(match, BOT, random) }
         : null
     if (!step) return
     const timer = window.setTimeout(() => update(step.next), step.delay)

@@ -1,19 +1,27 @@
-import { PLAYER_COUNTS, VARIANTS, type MatchConfig, type Variant } from '../engine/rules'
+import { VARIANTS, type MatchConfig, type Variant } from '../engine/rules'
 import type { MenuKit } from './button'
 
 const VARIANT_NAMES: Record<Variant, string> = { uruguayo: 'Uruguayo', argentino: 'Argentino' }
+
+const FORMATS = {
+  '1v1': { name: '1 contra 1', players: 2, bot: false },
+  '2v2': { name: '2 contra 2', players: 4, bot: false },
+  bot: { name: 'Contra la máquina', players: 2, bot: true },
+} as const
+type Format = keyof typeof FORMATS
 
 interface Props {
   config: MatchConfig
   onChange: (config: MatchConfig) => void
   kit: MenuKit
-  /** Lets them choose between 1v1 and 2v2. */
+  /** Lets them choose between 1v1, 2v2 and the machine. */
   withPlayers?: boolean
 }
 
 export function RulesPicker({ config, onChange, kit, withPlayers = false }: Props) {
-  const { variant, players, target } = config
+  const { variant, players, target, bot } = config
   const { targets } = VARIANTS[variant]
+  const format: Format = bot ? 'bot' : players === 2 ? '1v1' : '2v2'
   return (
     <div className="options">
       <Choice
@@ -27,11 +35,14 @@ export function RulesPicker({ config, onChange, kit, withPlayers = false }: Prop
       />
       {withPlayers && (
         <Choice
-          label="Son"
-          options={PLAYER_COUNTS}
-          selected={players}
-          nameOf={(option) => (option === 2 ? 'Uno contra uno' : 'Dos contra dos')}
-          onSelect={(players) => onChange({ ...config, players })}
+          label="Juegan"
+          options={Object.keys(FORMATS) as Format[]}
+          selected={format}
+          nameOf={(option) => FORMATS[option].name}
+          onSelect={(option) => {
+            const { players, bot } = FORMATS[option]
+            onChange({ ...config, players, bot })
+          }}
           kit={kit}
         />
       )}

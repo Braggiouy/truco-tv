@@ -8,6 +8,8 @@ export interface MatchConfig {
   variant: Variant
   players: (typeof PLAYER_COUNTS)[number]
   target: number
+  /** One of the two players is the machine. */
+  bot?: boolean
 }
 
 interface VariantRules {
@@ -35,7 +37,8 @@ export const VARIANTS: Record<Variant, VariantRules> = {
   },
 }
 
-export function assertValidConfig({ variant, players, target }: MatchConfig) {
+export function assertValidConfig({ variant, players, target, bot }: MatchConfig) {
   if (!PLAYER_COUNTS.includes(players)) throw new Error(`Truco is not played by ${players}`)
+  if (bot && players !== 2) throw new Error('The bot only plays 1v1')
   if (!VARIANTS[variant].targets.includes(target)) throw new Error(`${variant} is not played to ${target}`)
 }

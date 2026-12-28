@@ -21,7 +21,7 @@
 
 - [x] Rules engine for both versions
 - [x] Rooms, phone page and TV page, playable 1v1 in a browser, with reconnection and rematch
-- [x] One-player version in the browser, against the machine
+- [x] One player against the machine, on the TV or in a browser
 - [x] 2v2, with partners facing each other
 - [ ] Hosted apps for Samsung (Tizen), LG (webOS) and Android TV: a small package whose `index.html` opens the deployed site, so updates need no reinstall
 - [ ] Better card art, sound
@@ -48,7 +48,7 @@ The rules we play, and the ones still open, are in [docs/rules.md](docs/rules.md
 
 Open <https://truco-tv.bruno-aggierni.workers.dev/tv> on the big screen and scan the QR code with two or four phones. They can be on any Wi-Fi or on mobile data.
 
-On your own? Open <https://truco-tv.bruno-aggierni.workers.dev/solo> in any browser.
+On your own? Choose "Contra la máquina" on the TV and play with one phone, or open <https://truco-tv.bruno-aggierni.workers.dev/solo> in any browser.
 
 ## Run it at home
 

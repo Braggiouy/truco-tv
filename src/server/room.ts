@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers'
-import { applyAction, createMatch, nextHand, type MatchState, type Seat } from '../engine/game'
+import { BOT_NAME, BOT_THINKING_TIME, playAsBot } from '../engine/bot'
+import { applyAction, createMatch, legalActions, nextHand, type MatchState, type Seat } from '../engine/game'
 import { assertValidConfig, type MatchConfig } from '../engine/rules'
 import { playerView, tableView } from '../engine/view'
 import { NAME_MAX_LENGTH, type ClientMessage, type RoomView, type ServerMessage } from '../protocol'
@@ -9,6 +10,7 @@ import type { Env } from './worker'
 interface Player {
   token: string
   name: string
+  isBot?: boolean
 }
 
 interface RoomState {
@@ -21,12 +23,17 @@ interface RoomState {
 /** What a socket turned out to be; null until it says. */
 type Client = { role: 'tv' } | { role: 'player'; token: string } | null
 
-/** Keeps everyone where they are; when seats are removed, moves people into the free ones that stay. */
+/** Keeps everyone where they are; when seats are removed, whoever sat down first gets the ones that stay. */
 function resizeSeats(players: RoomState['players'], count: number): RoomState['players'] {
-  if (count >= players.length) return [...players, ...Array<null>(count - players.length).fill(null)]
-  const seated = players.filter((player) => player !== null)
-  if (seated.length > count) throw new Error(`There are more than ${count} players seated`)
-  return [...seated, ...Array<null>(count - seated.length).fill(null)]
+  const staying = count >= players.length ? players : players.filter((player) => player !== null).slice(0, count)
+  return [...staying, ...Array<null>(count - staying.length).fill(null)]
+}
+
+function seatsFor({ players, bot }: MatchConfig, current: RoomState['players']): RoomState['players'] {
+  const people = current.filter((player) => !player?.isBot)
+  if (!bot) return resizeSeats(people, players)
+  // Nobody ever receives this token, so nobody can sit down as the bot and see its cards.
+  return [...resizeSeats(people, 1), { token: crypto.randomUUID(), name: BOT_NAME, isBot: true }]
 }
 
 const NEXT_HAND_DELAY = 7_000
@@ -34,6 +41,9 @@ const IDLE_ROOM_LIFETIME = 12 * 60 * 60 * 1000
 
 const clientOf = (socket: WebSocket) => socket.deserializeAttachment() as Client
 const seatOf = ({ players }: RoomState, token: string): Seat => players.findIndex((player) => player?.token === token)
+/** The bot's seat when it has something to answer or play, else -1. */
+const botToMove = ({ players, match }: RoomState): Seat =>
+  players.findIndex((player, seat) => player?.isBot && match && legalActions(match, seat).length > 0)
 const isPlaying = ({ match }: RoomState) => match !== null && match.winner === null
 
 export class Room extends DurableObject<Env> {
@@ -79,11 +89,13 @@ export class Room extends DurableObject<Env> {
     this.broadcast()
   }
 
-  /** Deals the next hand after a pause, or forgets a room nobody has used for hours. */
+  /** Deals the next hand after a pause, plays for the bot, or forgets a room nobody has used for hours. */
   async alarm() {
     if (this.room?.match && isPlaying(this.room) && this.room.match.hand.over) {
       return this.update({ match: nextHand(this.room.match, random) })
     }
+    const botSeat = this.room ? botToMove(this.room) : -1
+    if (botSeat >= 0) return this.update({ match: playAsBot(this.room!.match!, botSeat, random) })
     this.room = null
     await this.ctx.storage.deleteAll()
     this.ctx.getWebSockets().forEach((socket) => socket.close(1000))
@@ -108,10 +120,10 @@ export class Room extends DurableObject<Env> {
 
     switch (message.type) {
       case 'configure': {
-        const { variant, players, target } = message.config
-        const config = { variant, players, target }
+        const { variant, players, target, bot } = message.config
+        const config = { variant, players, target, bot }
         assertValidConfig(config)
-        return this.update({ config, players: resizeSeats(room.players, players) })
+        return this.update({ config, players: seatsFor(config, room.players) })
       }
       case 'start':
         if (room.players.includes(null)) return
@@ -145,6 +157,7 @@ export class Room extends DurableObject<Env> {
   }
 
   private isConnected(player: Player | null): boolean {
+    if (player?.isBot) return true
     return this.ctx.getWebSockets().some((socket) => {
       const client = clientOf(socket)
       return socket.readyState === WebSocket.OPEN && client?.role === 'player' && client.token === player?.token
@@ -160,7 +173,8 @@ export class Room extends DurableObject<Env> {
     this.room = room
     await this.ctx.storage.put('room', room)
     const isBetweenHands = isPlaying(room) && room.match!.hand.over
-    await this.ctx.storage.setAlarm(Date.now() + (isBetweenHands ? NEXT_HAND_DELAY : IDLE_ROOM_LIFETIME))
+    const delay = isBetweenHands ? NEXT_HAND_DELAY : botToMove(room) >= 0 ? BOT_THINKING_TIME : IDLE_ROOM_LIFETIME
+    await this.ctx.storage.setAlarm(Date.now() + delay)
   }
 
   private broadcast() {

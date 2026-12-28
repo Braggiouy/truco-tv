@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
+import { playHand } from './playHand'
 
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }
 
@@ -15,7 +16,7 @@ async function sitDown(browser: Browser, url: string, name: string): Promise<Pag
 async function openTable(browser: Browser, names = ['Ana', 'Beto']) {
   const tv = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage()
   await tv.goto('/tv')
-  if (names.length === 4) await button(tv, 'Dos contra dos').click()
+  if (names.length === 4) await button(tv, '2 contra 2').click()
   const invite = tv.getByRole('link', { name: 'Sentarme a la mesa' })
   const { search } = new URL((await invite.getAttribute('href'))!)
   const phones: Page[] = []
@@ -125,4 +126,24 @@ test('plays 2v2 with partners facing each other and cards in a cross', async ({ 
   expect(east.y).toBeLessThan(south.y)
   expect(west.x).toBeLessThan(north.x)
   expect(north.x).toBeLessThan(east.x)
+})
+
+test('plays against the machine from the TV, with one phone', async ({ browser }) => {
+  const { tv, phones, search } = await openTable(browser)
+  const [ana, beto] = phones
+  await button(tv, 'Contra la máquina').click()
+  await expect(tv.locator('.invite li')).toHaveText(['Ana', 'Tito'])
+  // The machine's seat is taken, so the second phone has nowhere to sit.
+  await expect(beto.getByRole('alert')).toHaveText('Esa mesa ya está completa.')
+
+  await button(tv, 'Empezar').click()
+  await expect(tv.locator('.scores h2')).toHaveText(['Ana', 'Tito'])
+  await playHand(ana)
+  await expect(ana.locator('.held')).toHaveCount(3, { timeout: 15_000 })
+
+  const late = await (await browser.newContext(PHONE)).newPage()
+  await late.goto(`/${search}`)
+  await late.getByLabel('Tu nombre').fill('Carla')
+  await button(late, 'Sentarme').click()
+  await expect(late.getByRole('alert')).toHaveText('Esa mesa ya está completa.')
 })

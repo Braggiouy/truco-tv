@@ -28,9 +28,14 @@ main {
 .lobby {
   display: grid;
   grid-template-columns: 1fr 30rem;
-  grid-gap: 5rem;
+  grid-gap: 2rem;
   align-items: center;
   height: 100%;
+}
+
+/* A row on two lines would trap the remote's Down key. */
+.lobby .options {
+  white-space: nowrap;
 }
 
 .lobby h1 {
