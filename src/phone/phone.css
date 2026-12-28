@@ -61,6 +61,16 @@ input:focus-visible {
   letter-spacing: 0.25em;
 }
 
+.credit {
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.credit a {
+  color: inherit;
+}
+
 .notice {
   align-self: center;
   max-width: 22rem;

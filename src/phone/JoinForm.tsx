@@ -38,6 +38,9 @@ export function JoinForm({ code, name, problem, onJoin }: Props) {
         <input name="name" defaultValue={name} maxLength={NAME_MAX_LENGTH} autoComplete="given-name" required />
       </label>
       <button className="primary">Sentarme</button>
+      <p className="credit">
+        Diseño y desarrollo por <a href="https://braggio.dev">Braggio</a> ❤️
+      </p>
     </form>
   )
 }

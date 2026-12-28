@@ -2,7 +2,8 @@
 
 <p align="center">
   Truco for the living room: the table is on the TV and your cards are on your phone.<br />
-  Argentinian and Uruguayan rules, for two or four players.
+  Argentinian and Uruguayan rules, for two or four players.<br />
+  <a href="https://truco-tv.bruno-aggierni.workers.dev/tv"><strong>Open it</strong></a>
 </p>
 
 ## Where it stands
@@ -27,7 +28,11 @@ The server sends each screen only what it may see: `tableView` for the TV, `play
 
 The rules we play, and the ones still open, are in [docs/rules.md](docs/rules.md).
 
-## Play it at home
+## Play it
+
+Open <https://truco-tv.bruno-aggierni.workers.dev/tv> on the big screen and scan the QR code with two phones. They can be on any Wi-Fi or on mobile data.
+
+## Run it at home
 
 ```bash
 npm install
@@ -44,4 +49,12 @@ To try it without phones, open the QR link in two different browsers. Two tabs o
 npm test
 npm run typecheck
 npm run test:e2e    # plays with a TV and two phones in Chrome
+```
+
+## Deploy
+
+```bash
+npx cf auth login   # once
+npx cf deploy
+BASE_URL=https://truco-tv.bruno-aggierni.workers.dev npm run test:e2e
 ```
