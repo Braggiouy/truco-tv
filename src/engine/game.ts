@@ -4,6 +4,7 @@ import {
   ENVIDO_POINTS,
   CON_FLOR_ENVIDO_POINTS,
   FLOR_POINTS,
+  halvesOf,
   MAX_STAKE,
   VARIANTS,
   type EnvidoCall,
@@ -328,8 +329,13 @@ function refuse(state: MatchState) {
   }
 }
 
-/** What the leading team still needs to win the match. */
-const faltaPoints = ({ config, scores }: Standing) => config.target - Math.max(...scores)
+/** What the leading team still needs to win the match, or the whole match from the malas where that is the rule. */
+function faltaPoints({ config: { variant, target }, scores }: Standing) {
+  const leader = Math.max(...scores)
+  const [malas, buenas] = halvesOf(target)
+  const winsMatch = VARIANTS[variant].faltaFromMalasWins && buenas && leader < malas
+  return winsMatch ? target : target - leader
+}
 
 export function envidoPoints(state: Standing, calls: EnvidoCall[]): number {
   return calls.reduce(

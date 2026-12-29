@@ -16,7 +16,12 @@ interface VariantRules {
   usesMuestra: boolean
   targets: number[]
   usesFlor: boolean
+  /** With nobody in the buenas yet, the falta is worth the whole match. */
+  faltaFromMalasWins: boolean
 }
+
+/** Matches to 15 are played straight through; longer ones are split into malas and buenas. */
+export const halvesOf = (target: number) => (target > 15 ? [target / 2, target / 2] : [target])
 
 export const FLOR_POINTS = 3
 export const CON_FLOR_ENVIDO_POINTS = 5
@@ -29,11 +34,13 @@ export const VARIANTS: Record<Variant, VariantRules> = {
     usesMuestra: false,
     targets: [15, 30],
     usesFlor: false,
+    faltaFromMalasWins: true,
   },
   uruguayo: {
     usesMuestra: true,
     targets: [30, 40],
     usesFlor: true,
+    faltaFromMalasWins: false,
   },
 }
 

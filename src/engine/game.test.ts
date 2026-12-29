@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyAction, createMatch, legalActions, nextHand, type Action, type MatchState } from './game'
+import { applyAction, createMatch, envidoPoints, legalActions, nextHand, type Action, type MatchState } from './game'
 import type { EnvidoCall, FlorBid, MatchConfig } from './rules'
 import { card, matchWith, seededRandom } from './testing'
 import { playerView, tableView } from './view'
@@ -86,18 +86,29 @@ describe('envido', () => {
   it.each([
     ['0:envido', 2, 1],
     ['0:real-envido', 3, 1],
-    ['0:falta-envido', 20, 1],
+    ['0:falta-envido', 30, 1],
     ['0:envido 1:envido', 4, 2],
     ['0:envido 1:real-envido', 5, 2],
     ['0:envido 1:envido 0:real-envido', 7, 4],
-    ['0:envido 1:real-envido 0:falta-envido', 20, 5],
-    ['0:envido 1:envido 0:real-envido 1:falta-envido', 20, 7],
+    ['0:envido 1:real-envido 0:falta-envido', 30, 5],
+    ['0:envido 1:envido 0:real-envido 1:falta-envido', 30, 7],
   ])('%s is worth %i, or %i refused', (calls, accepted, refused) => {
     const state = play(matchWith(PLAIN, { scores: [0, 10] }), calls)
     const caller = calls.split(' ').length % 2 === 1 ? 0 : 1
     const won = (points: number, team: number) => (team === 0 ? [points, 10] : [0, 10 + points])
     expect(play(state, `${1 - caller}:quiero`).scores).toEqual(won(accepted, 0))
     expect(play(state, `${1 - caller}:no-quiero`).scores).toEqual(won(refused, caller))
+  })
+
+  it.each([
+    ['argentino', 30, [14, 3], 30],
+    ['argentino', 30, [15, 3], 15],
+    ['argentino', 30, [22, 10], 8],
+    ['argentino', 15, [4, 2], 11],
+    ['uruguayo', 40, [14, 3], 26],
+  ] as const)('the falta in %s to %i with %j is worth %i', (variant, target, scores, points) => {
+    const standing = { config: { variant, players: 2, target } as const, scores: [scores[0], scores[1]] as [number, number] }
+    expect(envidoPoints(standing, ['falta-envido'])).toBe(points)
   })
 
   it('goes to the mano on a tie', () => {
