@@ -32,8 +32,8 @@ Truco TV no está en las tiendas, pero podés instalarlo vos. No hace falta sabe
 | Tele | Cómo se instala | Qué necesitás |
 |---|---|---|
 | Android TV y Google TV | Desde la misma tele, con el control | Unos minutos |
-| LG (2020 o más nueva) | Desde una computadora | Una cuenta de LG gratis y un rato |
-| Samsung (2020 o más nueva) | Desde una computadora | Una cuenta de Samsung gratis y un rato |
+| Samsung (2020 o más nueva) | Desde un celular Android o una computadora, con Apps2Samsung | Una cuenta de Samsung gratis |
+| LG (2020 o más nueva) | Desde un celular Android o una computadora, con webOS Dev Manager | Una cuenta de LG gratis |
 | Titan OS y otras | No permiten instalar apps por fuera de su tienda | Una computadora por HDMI o un aparato con Google TV |
 
 La app solo abre el juego, así que las versiones nuevas llegan sin reinstalar nada. La probamos en un emulador de Android TV, todavía no en una tele de verdad. Si la instalás en la tuya, [contanos cómo te fue](https://github.com/Braggiouy/truco-tv/issues).

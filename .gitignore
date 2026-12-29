@@ -7,5 +7,7 @@ playwright-report
 .cloudflare
 *.wgt
 *.ipk
+# The downloads of /instalar
+!public/truco.*
 .manifest.tmp
 .sign

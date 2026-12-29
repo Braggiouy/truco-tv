@@ -1,14 +1,7 @@
 import { Footer } from '../client/Footer'
 
-const CTV_BRIDGE = 'https://github.com/Braggiouy/ctv-bridge#get-started'
-
-/** LG and Samsung only take apps from a computer, so both start and end the same way. */
-const DownloadFolder = () => (
-  <li>
-    En la computadora, bajá <a href="/truco-lg-samsung.zip">truco-lg-samsung.zip</a> y descomprimilo. Instalá también{' '}
-    <a href={CTV_BRIDGE}>CTV Bridge</a> y las herramientas de tu tele que pide ahí. Es gratis.
-  </li>
-)
+const LG_INSTALLER = 'https://github.com/webosbrew/dev-manager-desktop/releases/latest'
+const SAMSUNG_INSTALLER = 'https://github.com/Apps2Samsung/Apps2Samsung/releases/latest'
 
 export const InstallApp = () => (
   <>
@@ -46,56 +39,64 @@ export const InstallApp = () => (
       </section>
 
       <section>
-        <h2>LG</h2>
+        <h2>Samsung</h2>
         <p>
-          Lo más fácil es usar el navegador de la tele, como arriba. Para tenerlo como app necesitás una tele de 2020 o
-          más nueva y una computadora en la misma red. Lleva un rato, pero no hay que saber programar.
+          Para tenerlo como app, en una tele de 2020 o más nueva, usá Apps2Samsung. Es un programa gratis, hecho por la
+          comunidad, para un celular Android o una computadora. Tiene que estar en el mismo Wi-Fi que la tele.
         </p>
         <ol className="steps">
-          <DownloadFolder />
+          <li>
+            En ese celular o computadora, bajá <a href={SAMSUNG_INSTALLER}>Apps2Samsung</a> y{' '}
+            <a href="/truco.wgt">truco.wgt</a>. En Android, el instalador es el archivo que termina en{' '}
+            <strong>android.apk</strong>.
+          </li>
+          <li>
+            En la tele, abrí <strong>Apps</strong> y marcá <strong>12345</strong> con el control. En las más nuevas,
+            entrá primero a la configuración de Apps.
+          </li>
+          <li>
+            Activá <strong>Developer Mode</strong>, escribí la dirección IP que te muestra Apps2Samsung y reiniciá la
+            tele.
+          </li>
+          <li>
+            En Apps2Samsung, elegí tu tele y el archivo <strong>truco.wgt</strong>, y tocá Install. La primera vez te
+            pide entrar con tu cuenta de Samsung.
+          </li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>LG</h2>
+        <p>
+          Primero probá esto: abrí el juego en el navegador de la tele y buscá en su menú la opción de agregar un acceso
+          directo a la pantalla de inicio. Si tu LG la tiene, ya está.
+        </p>
+        <p>
+          Si no, en una tele de 2020 o más nueva podés instalarlo con webOS Dev Manager. También es gratis, de la
+          comunidad, y anda en un celular Android o una computadora en el mismo Wi-Fi.
+        </p>
+        <ol className="steps">
+          <li>
+            En ese celular o computadora, bajá <a href={LG_INSTALLER}>webOS Dev Manager</a> y{' '}
+            <a href="/truco.ipk">truco.ipk</a>. En Android, el instalador es el archivo que termina en{' '}
+            <strong>.apk</strong>.
+          </li>
           <li>
             Creá una cuenta gratis en <a href="https://webostv.developer.lge.com">LG Developer</a>.
           </li>
           <li>
             En la tele, instalá la app <strong>Developer Mode</strong>, entrá con esa cuenta y activá{' '}
-            <strong>Dev Mode Status</strong>. La tele se reinicia.
+            <strong>Dev Mode Status</strong>. Cuando se reinicie, volvé a abrirla y activá <strong>Key Server</strong>.
           </li>
           <li>
-            Volvé a abrir Developer Mode y activá <strong>Key Server</strong>.
-          </li>
-          <li>
-            En CTV Bridge, agregá la tele con la clave que muestra Developer Mode, elegí la carpeta{' '}
-            <strong>hosted</strong> y tocá <strong>Run</strong>.
+            En webOS Dev Manager, agregá la tele con la IP y la clave que muestra Developer Mode. Después andá a{' '}
+            <strong>Installed</strong>, tocá <strong>Install</strong> y elegí <strong>truco.ipk</strong>.
           </li>
         </ol>
         <p>
-          LG borra estas apps cuando se termina el tiempo que muestra Developer Mode. Para que no pase, tocá{' '}
-          <strong>Extend</strong> antes.
+          LG borra estas apps cuando se termina el tiempo que muestra Developer Mode. Para que no pase, abrila cada tanto
+          y tocá <strong>Extend</strong>.
         </p>
-      </section>
-
-      <section>
-        <h2>Samsung</h2>
-        <p>
-          Acá también lo más fácil es el navegador. Para tenerlo como app necesitás una tele de 2020 o más nueva, una
-          computadora en la misma red y una cuenta de Samsung.
-        </p>
-        <ol className="steps">
-          <DownloadFolder />
-          <li>
-            En la tele, abrí <strong>Apps</strong>, entrá a la configuración y marcá <strong>12345</strong> con el
-            control.
-          </li>
-          <li>
-            Activá <strong>Developer mode</strong>, escribí la IP de tu computadora y reiniciá la tele.
-          </li>
-          <li>
-            En CTV Bridge, agregá la tele y creá un certificado con <strong>New certificate</strong>.
-          </li>
-          <li>
-            Elegí la carpeta <strong>hosted</strong> y tocá <strong>Run</strong>.
-          </li>
-        </ol>
       </section>
 
       <section>
