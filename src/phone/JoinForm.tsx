@@ -8,6 +8,19 @@ interface Props {
   onJoin: (code: string, name: string) => void
 }
 
+/** For someone who came from a shared link instead of the TV's QR code. */
+const HowToStart = () => (
+  <ol className="steps">
+    <li>
+      Abrí <strong>{location.host}/tv</strong> en la tele o en una computadora.
+    </li>
+    <li>Escaneá con el celular el código que aparece.</li>
+    <li>
+      Poné tu nombre y a jugar. ¿Querés tenerlo como app? <a href="/instalar">Instalalo en la tele</a>
+    </li>
+  </ol>
+)
+
 export function JoinForm({ code, name, problem, onJoin }: Props) {
   return (
     <>
@@ -20,6 +33,7 @@ export function JoinForm({ code, name, problem, onJoin }: Props) {
         }}
       >
         <h1>Truco</h1>
+        {!code && <HowToStart />}
         {problem && <p role="alert">{problem}</p>}
         <label>
           Código de la mesa

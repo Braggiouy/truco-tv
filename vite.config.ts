@@ -25,6 +25,6 @@ export default defineConfig(({ command }) => ({
   },
   server: { host: true, port: PORT, strictPort: true },
   environments: {
-    client: { build: { target: OLDEST_BROWSER, rollupOptions: { input: { phone: 'index.html', tv: 'tv.html', solo: 'solo.html' } } } },
+    client: { build: { target: OLDEST_BROWSER, rollupOptions: { input: { phone: 'index.html', tv: 'tv.html', solo: 'solo.html', install: 'instalar.html' } } } },
   },
 }))
