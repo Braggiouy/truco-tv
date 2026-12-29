@@ -1,3 +1,5 @@
+import { halvesOf } from '../engine/rules'
+
 const GROUP = 5
 /** A square and its diagonal, the way points are laid out with matches. Each match ends at its head. */
 const STICKS = [
@@ -7,9 +9,6 @@ const STICKS = [
   [40, 43, 10, 43],
   [11, 38, 39, 10],
 ]
-
-/** Matches to 15 are played straight through; longer ones are split into malas and buenas. */
-const halvesOf = (target: number) => (target > 15 ? [target / 2, target / 2] : [target])
 
 /** The score laid out with matches, malas above and buenas below. */
 export function Matchsticks({ points, target }: { points: number; target: number }) {

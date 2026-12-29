@@ -11,7 +11,6 @@ The point values live in `src/engine/rules.ts`; the rest is in `cards.ts` and `g
 | Truco, retruco, vale cuatro | 2, 3, 4. Refused: 1, 2, 3. Only the team that said "quiero" may raise |
 | Envido, real envido | 2 and 3, added up as they are raised. Refused: what was there before the last call, at least 1 |
 | Raising | Envido at most twice, real envido once, then only falta |
-| Falta envido **?** | What the **leading** team needs to win the match |
 | When to call envido | Before you play your first card, also as an answer to a truco ("el envido va primero") |
 | Who calls envido in 2v2 **?** | Anyone on their turn, not only the pies |
 | Who answers in 2v2 | Either partner; the first answer counts |
@@ -25,6 +24,7 @@ The point values live in `src/engine/rules.ts`; the rest is in `cards.ts` and `g
 |---|---|
 | Match | 15 or 30 |
 | Flor | Not played |
+| Falta envido **?** | To 30 with nobody in the buenas: the whole match. Otherwise, what the **leading** team needs to win |
 
 ## Uruguayan
 
@@ -38,6 +38,7 @@ The point values live in `src/engine/rules.ts`; the rest is in `cards.ts` and `g
 | Going to the mazo **?** | The rivals also take 3 for any flor they had not sung yet |
 | Flor against flor, no raise **?** | The best one takes 3. A tie goes to whoever is closest to the mano |
 | Con flor envido **?** | 5. Refused: 3 |
+| Falta envido | What the **leading** team needs to win the match |
 | Contraflor al resto **?** | Same as the falta. Refused: 3, or 5 after a con flor envido |
 
 With 2v2, each flor beyond one per team adds 3 for whoever wins **?**.
@@ -47,4 +48,6 @@ With 2v2, each flor beyond one per team adds 3 for whoever wins **?**.
 [Wikipedia, truco uruguayo](https://es.wikipedia.org/wiki/Truco_uruguayo) ·
 [Conectagames, truco uruguayo](https://www.conectagames.com/rules/truco_uy?lang=ES) ·
 [Pagat, truco argentino](https://www.pagat.com/put/truco_ar.html) ·
-[Anota, truco argentino](https://www.anota.com.ar/reglamentos/truco)
+[Anota, truco argentino](https://www.anota.com.ar/reglamentos/truco) ·
+[Wikipedia, truco argentino](https://es.wikipedia.org/wiki/Truco_argentino) ·
+[Ludoteka, truco uruguayo](https://www.ludoteka.com/games/truco-uruguayo/rules)
