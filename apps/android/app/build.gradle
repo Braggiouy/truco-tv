@@ -12,6 +12,8 @@ android {
         versionCode 1
         versionName '1.0.0'
     }
+    // Good enough to install by hand; a store would need a key of its own.
+    buildTypes.release.signingConfig signingConfigs.debug
     // The same first page as Samsung and LG, which knows the game's address.
     sourceSets.main.assets.srcDirs = ['../../hosted']
 }
