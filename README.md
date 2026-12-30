@@ -43,7 +43,7 @@ La app solo abre el juego, así que las versiones nuevas llegan sin reinstalar n
 - [x] Reglas uruguayas (con o sin flor) y argentinas (sin flor)
 - [x] 1 contra 1 y 2 contra 2, con los compañeros enfrentados
 - [x] Un jugador contra la máquina, en la tele o en el navegador
-- [x] Figuras de un mazo de verdad, candombe o tango de fondo y voces para cada canto
+- [x] Figuras de un mazo de verdad, candombe o tango de fondo y voces de hombre o de mujer, con las frases de cada país
 - [ ] El resto del mazo con el mismo estilo que las figuras
 
 Las reglas que usamos, y las que faltan definir, están en [docs/rules.md](docs/rules.md) (en inglés).
@@ -87,7 +87,7 @@ npm test
 npm run typecheck
 npm run test:e2e    # juega con una tele y dos celulares en Chrome
 npm run screenshots # actualiza las imágenes de arriba, con el juego corriendo
-npm run voices -- <archivo de voz> "¡Truco!"   # vuelve a grabar frases después de cambiar src/table/phrases.ts
+npm run voices -- hombre <referencia.wav>   # graba las frases que falten después de cambiar src/table/phrases.ts
 npm run apps        # vuelve a armar las descargas de la guía después de cambiar apps/
 ```
 
@@ -124,7 +124,7 @@ BASE_URL=https://truco-tv.bruno-aggierni.workers.dev npm run test:e2e
   - Mesa uruguaya: cuerdas de tambores de candombe grabadas en estudio en 2014 por Luis Jure y Martín Rocamora, del archivo [Uruguayan candombe drumming](https://zenodo.org/records/6533068) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es)).
   - Mesa argentina: los tangos El Marne (Eduardo Arolas), Ojos negros (Vicente Greco) y Nunca tuvo novio (Agustín Bardi), tocados por Eduardo Tami en su disco [Al sur del sur](https://archive.org/details/jamendo-121747) ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.es)).
   - A todas les emparejamos el volumen.
-- **Voces:** hechas con [Piper](https://github.com/OHF-Voice/piper1-gpl) y su voz [daniela](https://huggingface.co/rhasspy/piper-voices/tree/main/es/es_AR/daniela/high), entrenada con [grabaciones de hablantes argentinos](https://www.openslr.org/61/) (CC BY-SA 4.0).
+- **Voces:** generadas por computadora con [Chatterbox](https://github.com/resemble-ai/chatterbox), a partir de dos [grabaciones de hablantes argentinos](https://www.openslr.org/61/) hechas para crear voces ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es)).
 
 ## Licencia
 
@@ -132,4 +132,4 @@ El código tiene [licencia MIT](LICENSE). El resto conserva sus propios término
 
 - **Figuras:** dominio público.
 - **Música:** el candombe, CC BY 4.0; los tangos, CC BY-SA 3.0.
-- **Voces:** [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es), como las grabaciones con las que se entrenó la voz.
+- **Voces:** [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es), como las grabaciones de las que salen.

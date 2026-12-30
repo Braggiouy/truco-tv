@@ -16,7 +16,9 @@ import re
 import subprocess
 import sys
 import unicodedata
+from itertools import pairwise
 
+import librosa
 import soundfile
 import torch
 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
@@ -29,6 +31,7 @@ LIST_PHRASES = (
 CONTEXT = 'Partida de truco: envido, retruco, vale cuatro, flor, mazo.'
 TAKES = 5
 CLEAR = 0.95
+PAUSE = 0.25
 TRIM = 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03'
 FILTERS = f'{TRIM},areverse,{TRIM},areverse,acompressor=threshold=-20dB:ratio=3:attack=5,loudnorm=I=-14:TP=-1.5'
 
@@ -58,20 +61,37 @@ def sounds(text):
     return re.sub('[^a-z]', '', plain)
 
 
+def wav(samples, rate):
+    file = io.BytesIO()
+    soundfile.write(file, samples, rate, format='WAV')
+    file.seek(0)
+    return file
+
+
+def listen(phrase, samples, rate):
+    """How close to the phrase a take sounds, from 0 to 1, and what is heard in it."""
+    segments, _ = transcriber.transcribe(wav(samples, rate), language='es', initial_prompt=CONTEXT)
+    heard = ' '.join(segment.text.strip() for segment in segments)
+    return difflib.SequenceMatcher(None, sounds(phrase), sounds(heard), autojunk=False).ratio(), heard
+
+
+def without_babble(phrase, samples, rate):
+    """The model may add breaths or babble after the words: stop at the first pause with the whole phrase said."""
+    for (_, end), (start, _) in pairwise(librosa.effects.split(samples, top_db=35)):
+        if (start - end) / rate > PAUSE and listen(phrase, samples[:end], rate)[0] >= CLEAR:
+            return samples[:end]
+    return samples
+
+
 def record(phrase, file):
     best = (-1, '', None)
     for _ in range(TAKES):
-        samples = model.generate(spoken(phrase), language_id='es', exaggeration=0.7, cfg_weight=0.4)
-        take = io.BytesIO()
-        soundfile.write(take, samples.squeeze(0).cpu().numpy(), model.sr, format='WAV')
-        take.seek(0)
-        segments, _ = transcriber.transcribe(take, language='es', initial_prompt=CONTEXT)
-        heard = ' '.join(segment.text.strip() for segment in segments)
-        clarity = difflib.SequenceMatcher(None, sounds(phrase), sounds(heard), autojunk=False).ratio()
-        best = max(best, (clarity, heard, take.getvalue()), key=lambda one: one[0])
-        if clarity >= CLEAR:
+        samples = model.generate(spoken(phrase), language_id='es', exaggeration=0.7, cfg_weight=0.4).squeeze(0).cpu().numpy()
+        best = max(best, (*listen(phrase, samples, model.sr), samples), key=lambda one: one[0])
+        if best[0] >= CLEAR:
             break
-    clarity, heard, take = best
+    clarity, heard, samples = best
+    take = wav(without_babble(phrase, samples, model.sr), model.sr).getvalue()
     command = ['ffmpeg', '-y', '-loglevel', 'error', '-i', '-', '-af', FILTERS, '-ar', '24000', '-b:a', '64k', '-f', 'mp3']
     subprocess.run([*command, f'{file}.part'], input=take, check=True)
     os.replace(f'{file}.part', file)
