@@ -40,10 +40,10 @@ La app solo abre el juego, así que las versiones nuevas llegan sin reinstalar n
 
 ## Qué tiene
 
-- [x] Reglas uruguayas (con flor) y argentinas (sin flor)
+- [x] Reglas uruguayas (con o sin flor) y argentinas (sin flor)
 - [x] 1 contra 1 y 2 contra 2, con los compañeros enfrentados
 - [x] Un jugador contra la máquina, en la tele o en el navegador
-- [x] Figuras de un mazo de verdad, música de la época y voces para cada canto
+- [x] Figuras de un mazo de verdad, candombe o tango de fondo y voces para cada canto
 - [ ] El resto del mazo con el mismo estilo que las figuras
 
 Las reglas que usamos, y las que faltan definir, están en [docs/rules.md](docs/rules.md) (en inglés).
@@ -120,14 +120,16 @@ BASE_URL=https://truco-tv.bruno-aggierni.workers.dev npm run test:e2e
 ## Créditos
 
 - **Figuras:** el mazo que Heraclio Fournier imprimió en 1878, dibujado por Ignacio Díaz Olano y Emilio Soubrier. Dominio público, [de Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Heraclio_Fournier%E2%80%99s_1878_card_deck).
-- **Música:** grabaciones hechas en Buenos Aires, todas de dominio público, de Wikimedia Commons.
-  - Mesa uruguaya: [Pericón nacional](https://commons.wikimedia.org/wiki/File:PDP-UY_-_Arturo_de_Nava,_baritone_solo_with_guitar_-_Peric%C3%B3n_nacional_-_Aire_Nacional_-_Victor-62206b-f93.flac) (1907) y [El cimarrón](https://commons.wikimedia.org/wiki/File:PDP-UY_-_Arturo_de_Nava,_baritone_solo_with_guitar_-_El_Cimarr%C3%B3n_-_Victor-62764b-r424.flac) (1910), de Arturo de Nava, y [La morocha](https://commons.wikimedia.org/wiki/File:Villoldo-Saborido-Membrives-La_Morocha_(1909).ogg) (1909), de Enrique Saborido y Ángel Villoldo, cantada por Lola Membrives.
-  - Mesa argentina: [Don Juan](https://commons.wikimedia.org/wiki/File:Vicente_Greco%26OrqT%C3%ADpica-Don_Juan_(1910).ogg) (1910), de la Orquesta Típica Criolla de Vicente Greco, [La sonámbula](https://commons.wikimedia.org/wiki/File:Juan_Maglio_Pacho_-_La_son%C3%A1mbula.ogg) (1912), de Juan Maglio "Pacho", y [El entrerriano](https://commons.wikimedia.org/wiki/File:ElEnterriano-TanoGenaro(1913).ogg) (1913), del Quinteto Criollo Tano Genaro.
+- **Música:**
+  - Mesa uruguaya: cuerdas de tambores de candombe grabadas en estudio en 2014 por Luis Jure y Martín Rocamora, del archivo [Uruguayan candombe drumming](https://zenodo.org/records/6533068) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es)).
+  - Mesa argentina: los tangos El Marne (Eduardo Arolas), Ojos negros (Vicente Greco) y Nunca tuvo novio (Agustín Bardi), tocados por Eduardo Tami en su disco [Al sur del sur](https://archive.org/details/jamendo-121747) ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.es)).
+  - A todas les emparejamos el volumen.
 - **Voces:** hechas con [Piper](https://github.com/OHF-Voice/piper1-gpl) y su voz [daniela](https://huggingface.co/rhasspy/piper-voices/tree/main/es/es_AR/daniela/high), entrenada con [grabaciones de hablantes argentinos](https://www.openslr.org/61/) (CC BY-SA 4.0).
 
 ## Licencia
 
 El código tiene [licencia MIT](LICENSE). El resto conserva sus propios términos, con las fuentes en los créditos:
 
-- **Figuras y música:** dominio público.
+- **Figuras:** dominio público.
+- **Música:** el candombe, CC BY 4.0; los tangos, CC BY-SA 3.0.
 - **Voces:** [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es), como las grabaciones con las que se entrenó la voz.

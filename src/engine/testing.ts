@@ -13,12 +13,13 @@ interface Setup {
   variant?: Variant
   mano?: Seat
   muestra?: string
+  flor?: boolean
   scores?: [number, number]
 }
 
 /** A match about to play the given hands, one per seat. */
-export function matchWith(hands: string[], { variant = 'argentino', mano = 0, muestra, scores = [0, 0] }: Setup = {}) {
-  const config: MatchConfig = { variant, players: hands.length as 2 | 4, target: 30 }
+export function matchWith(hands: string[], { variant = 'argentino', mano = 0, muestra, flor, scores = [0, 0] }: Setup = {}) {
+  const config: MatchConfig = { variant, players: hands.length as 2 | 4, target: 30, flor }
   const hand = createHand(config, mano, hands.map(cards), muestra ? card(muestra) : null)
   return { config, scores, hand, winner: null, events: [] } satisfies MatchState as MatchState
 }

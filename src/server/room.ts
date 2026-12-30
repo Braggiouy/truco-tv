@@ -124,8 +124,8 @@ export class Room extends DurableObject<Env> {
 
     switch (message.type) {
       case 'configure': {
-        const { variant, players, target, bot } = message.config
-        const config = { variant, players, target, bot }
+        const { variant, players, target, flor, bot } = message.config
+        const config = { variant, players, target, flor, bot }
         assertValidConfig(config)
         return this.update({ config, players: seatsFor(config, room.players) })
       }

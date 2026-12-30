@@ -33,6 +33,7 @@ The point values live in `src/engine/rules.ts`; the rest is in `cards.ts` and `g
 | Match **?** | 30 or 40 |
 | Piezas | 2, 4, 5, 11, 10 of the muestra's suit, worth 30, 29, 28, 27, 27 |
 | The 12 | If the muestra is a pieza, the 12 of that suit takes its place and value |
+| Playing with flor | Chosen in the menu, on by default. Without it, three of a suit is worth its envido |
 | Flor | Three of a suit, two piezas, or one pieza and two other cards that share a suit |
 | Singing it | 3 points each. You must sing it before playing, and it cancels the envido |
 | Going to the mazo **?** | The rivals also take 3 for any flor they had not sung yet |
