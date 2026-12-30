@@ -9,6 +9,15 @@ test('the remote always has somewhere to be, and follows the selected options', 
   }
 
   await expect(focused).toHaveText('Uruguayo')
+  await press('ArrowDown', '1 contra 1')
+  await press('ArrowDown', '30 puntos')
+  await press('ArrowDown', 'Con flor')
+  await press('ArrowRight', 'Sin flor')
+  await press('Enter', 'Sin flor')
+  await expect(page.getByRole('button', { name: 'Sin flor' })).toHaveAttribute('aria-pressed', 'true')
+  await press('ArrowUp', '30 puntos')
+  await press('ArrowUp', '1 contra 1')
+  await press('ArrowUp', 'Uruguayo')
   await press('ArrowRight', 'Argentino')
   await press('Enter', 'Argentino')
   await expect(page.getByRole('button', { name: 'Argentino' })).toHaveAttribute('aria-pressed', 'true')

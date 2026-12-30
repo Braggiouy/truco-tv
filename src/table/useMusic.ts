@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react'
 import type { Variant } from '../engine/rules'
-import donJuan from './music/don-juan.mp3'
-import elCimarron from './music/el-cimarron.mp3'
-import elEntrerriano from './music/el-entrerriano.mp3'
-import laMorocha from './music/la-morocha.mp3'
-import laSonambula from './music/la-sonambula.mp3'
-import pericon from './music/pericon-nacional.mp3'
+import candombe44 from './music/candombe-44.mp3'
+import candombe51 from './music/candombe-51.mp3'
+import candombe53 from './music/candombe-53.mp3'
+import elMarne from './music/el-marne.mp3'
+import nuncaTuvoNovio from './music/nunca-tuvo-novio.mp3'
+import ojosNegros from './music/ojos-negros.mp3'
 
-/** Recorded in Buenos Aires between 1907 and 1913. Uruguay gets the ones by Uruguayans. */
 const TRACKS: Record<Variant, string[]> = {
-  uruguayo: [pericon, laMorocha, elCimarron],
-  argentino: [donJuan, elEntrerriano, laSonambula],
+  uruguayo: [candombe44, candombe51, candombe53],
+  argentino: [elMarne, ojosNegros, nuncaTuvoNovio],
 }
 
 const STORAGE_KEY = 'truco-music'

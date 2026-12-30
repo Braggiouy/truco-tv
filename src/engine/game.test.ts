@@ -184,8 +184,12 @@ describe('flor', () => {
     expect(state.scores).toEqual([6, 0])
   })
 
-  it('is not part of the Argentinian version', () => {
-    const state = matchWith(ONE_FLOR)
+  it.each([
+    ['the Argentinian version', {}],
+    ['an Argentinian table that asks for it', { flor: true }],
+    ['a Uruguayan table that plays without it', { variant: 'uruguayo', muestra: '7b', flor: false }],
+  ] as const)('is not part of %s', (_, setup) => {
+    const state = matchWith(ONE_FLOR, setup)
     expect(options(state, 0)).toContain('card')
     expect(options(state, 0)).not.toContain('flor')
   })
@@ -207,6 +211,7 @@ describe('random matches', () => {
   const configs: MatchConfig[] = ([2, 4] as const).flatMap((players) => [
     { variant: 'argentino', players, target: 15 },
     { variant: 'uruguayo', players, target: 40 },
+    { variant: 'uruguayo', players, target: 30, flor: false },
   ])
 
   it.each(configs)('$variant, $players players: always finish and never leak a card', (config) => {

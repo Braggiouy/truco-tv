@@ -6,6 +6,7 @@ import {
   FLOR_POINTS,
   halvesOf,
   MAX_STAKE,
+  usesFlor,
   VARIANTS,
   type EnvidoCall,
   type FlorBid,
@@ -105,7 +106,7 @@ export function createHand(config: MatchConfig, mano: Seat, dealt: Card[][], mue
     envido: null,
     envidoClosed: false,
     flor: null,
-    unsungFlores: VARIANTS[config.variant].usesFlor ? seats.filter((seat) => hasFlor(dealt[seat], muestra)) : [],
+    unsungFlores: usesFlor(config) ? seats.filter((seat) => hasFlor(dealt[seat], muestra)) : [],
     over: false,
   }
 }

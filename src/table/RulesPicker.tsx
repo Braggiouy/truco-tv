@@ -1,4 +1,4 @@
-import { VARIANTS, type MatchConfig, type Variant } from '../engine/rules'
+import { usesFlor, VARIANTS, type MatchConfig, type Variant } from '../engine/rules'
 import type { MenuKit } from './button'
 import type { Music } from './useMusic'
 
@@ -11,6 +11,9 @@ const FORMATS = {
 } as const
 type Format = keyof typeof FORMATS
 
+const WITH_FLOR = 'Con flor'
+const WITHOUT_FLOR = 'Sin flor'
+
 interface Props {
   config: MatchConfig
   onChange: (config: MatchConfig) => void
@@ -22,7 +25,7 @@ interface Props {
 
 export function RulesPicker({ config, onChange, music, kit, withPlayers = false }: Props) {
   const { variant, players, target, bot } = config
-  const { targets } = VARIANTS[variant]
+  const { targets, allowsFlor } = VARIANTS[variant]
   const format: Format = bot ? 'bot' : players === 2 ? '1v1' : '2v2'
   return (
     <div className="options">
@@ -56,6 +59,16 @@ export function RulesPicker({ config, onChange, music, kit, withPlayers = false 
         onSelect={(target) => onChange({ ...config, target })}
         kit={kit}
       />
+      {allowsFlor && (
+        <Choice
+          label="Flor"
+          options={[WITH_FLOR, WITHOUT_FLOR]}
+          selected={usesFlor(config) ? WITH_FLOR : WITHOUT_FLOR}
+          nameOf={(option) => option}
+          onSelect={(option) => onChange({ ...config, flor: option === WITH_FLOR })}
+          kit={kit}
+        />
+      )}
       <Choice
         label="Música"
         options={[true, false]}

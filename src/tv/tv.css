@@ -39,12 +39,12 @@ main {
 }
 
 .lobby h1 {
-  margin-bottom: 2.4rem;
-  font: 9rem/1 var(--shout);
+  margin-bottom: 1.6rem;
+  font: 6.5rem/1 var(--shout);
 }
 
 .start {
-  margin-top: 3.5rem;
+  margin-top: 2.4rem;
 }
 
 .start .big-button {

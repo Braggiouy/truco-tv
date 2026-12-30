@@ -3,7 +3,7 @@ import { CardFace } from './CardFace'
 import { offerName, pendingCall } from './texts'
 import { envidoValue, florValue, hasFlor, sameCard, type Card } from '../engine/cards'
 import { teamOf, type Action } from '../engine/game'
-import { VARIANTS } from '../engine/rules'
+import { usesFlor } from '../engine/rules'
 import type { PlayerView } from '../engine/view'
 import './hand.css'
 
@@ -27,7 +27,7 @@ export function Hand({ match, names, onAction }: Props) {
     <section className="hand">
       <header>
         <h1>{headline(match, names)}</h1>
-        {cards.length === 3 && <p>{tantos(cards, hand.muestra, VARIANTS[config.variant].usesFlor)}</p>}
+        {cards.length === 3 && <p>{tantos(cards, hand.muestra, usesFlor(config))}</p>}
       </header>
 
       {hand.muestra && (
