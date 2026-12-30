@@ -9,9 +9,12 @@ async function byTurn([ana, beto]: Page[]) {
 }
 
 async function playFirstCard(page: Page) {
-  const card = page.locator('.held').first()
-  await card.click()
-  await card.click()
+  const held = page.locator('.held')
+  const cards = await held.count()
+  await held.first().click()
+  await held.first().click()
+  // Until the server answers, this phone still says it is its turn.
+  await expect(held).toHaveCount(cards - 1)
 }
 
 const cardsOf = (page: Page) =>
