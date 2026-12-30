@@ -11,6 +11,7 @@ import { RulesPicker } from '../table/RulesPicker'
 import { Scene } from '../table/Scene'
 import { Table } from '../table/Table'
 import { musicSwitchName, useMusic } from '../table/useMusic'
+import { useVoice } from '../table/useVoice'
 import { browserKit } from './browserKit'
 import { useSoloMatch, YOU } from './useSoloMatch'
 
@@ -19,6 +20,7 @@ export function SoloApp() {
   const [config, setConfig] = useState<MatchConfig>({ variant: 'uruguayo', players: 2, target: 30 })
   const { match, version, start, play, leave } = useSoloMatch()
   const music = useMusic(config.variant)
+  const voice = useVoice()
 
   if (!match) {
     return (
@@ -43,7 +45,7 @@ export function SoloApp() {
               required
             />
           </label>
-          <RulesPicker config={config} onChange={setConfig} music={music} kit={browserKit} />
+          <RulesPicker config={config} onChange={setConfig} music={music} voice={voice} kit={browserKit} />
           <button className="big-button start">Empezar</button>
         </form>
         <Footer />
@@ -54,7 +56,7 @@ export function SoloApp() {
   const players = [player.name, BOT_NAME].map((name) => ({ name, connected: true }))
   return (
     <main className="solo">
-      <Table players={players} match={tableView(match)}>
+      <Table players={players} match={tableView(match)} voice={voice.name}>
         {match.winner !== null && (
           <MatchEnd
             winner={players[match.winner].name}

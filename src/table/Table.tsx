@@ -12,6 +12,7 @@ import { playThrow, speak } from './sound'
 import './table.css'
 import { Treats } from './Treats'
 import { useSpeech } from './useSpeech'
+import type { VoiceName } from './useVoice'
 
 /** Where each seat is, in playing order: to the right, so partners face each other. */
 const SIDES = { 2: ['south', 'north'], 4: ['south', 'east', 'north', 'west'] }
@@ -19,11 +20,12 @@ const SIDES = { 2: ['south', 'north'], 4: ['south', 'east', 'north', 'west'] }
 interface Props {
   players: NonNullable<RoomView['players'][number]>[]
   match: TableView
+  voice: VoiceName
   /** Shown over the table. */
   children?: ReactNode
 }
 
-export function Table({ players, match, children }: Props) {
+export function Table({ players, match, voice, children }: Props) {
   const { hand, config, scores } = match
   const names = players.map(({ name }) => name)
   const thrown = hand.tricks.reduce((total, { plays }) => total + plays.length, 0)
@@ -34,7 +36,7 @@ export function Table({ players, match, children }: Props) {
 
   // The same match arrives again when somebody reconnects, and nobody says things twice.
   const said = useMemo(() => whatWasSaid(match), [JSON.stringify(match)])
-  useEffect(() => said.forEach(speak), [said])
+  useEffect(() => said.forEach((one) => speak(one, voice)), [said])
 
   return (
     <section className="table">

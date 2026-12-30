@@ -35,6 +35,7 @@ main {
 
 /* A row on two lines would trap the remote's Down key. */
 .lobby .options {
+  grid-row-gap: 1rem;
   white-space: nowrap;
 }
 

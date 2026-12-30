@@ -1,19 +1,37 @@
 import type { CallName } from '../client/texts'
+import type { Variant } from '../engine/rules'
 
-/** What people say at the table for each call. Changing one needs its recording: npm run voices. */
-export const PHRASES: Record<CallName, string[]> = {
-  Truco: ['¡Truco!', '¡Che, truco!', '¡Te canto truco!'],
-  Retruco: ['¡Quiero retruco!', '¡Quiero, y retruco!'],
+/** The same for both countries. Only Uruguayans get to say the ones about the flor. */
+const SHARED = {
   'Vale cuatro': ['¡Quiero vale cuatro!', '¡Quiero, y vale cuatro!'],
-  Envido: ['¡Envido!', '¡Te canto envido!'],
-  'Real envido': ['¡Real envido!', '¡Che, real envido!', '¡Te canto real envido!'],
-  'Falta envido': ['¡Falta envido!', '¡Falta envido, y que sea lo que Dios quiera!'],
-  Flor: ['¡Tengo flor!', '¡Acá hay flor!'],
+  'Real envido': ['¡Real envido!', '¡Te canto real envido!'],
+  Flor: ['¡Acá hay flor!', '¡Flor, gurises!'],
   'Con flor envido': ['¡Con flor envido!'],
   'Contraflor al resto': ['¡Contraflor al resto!'],
-  Quiero: ['¡Quiero!', '¡Dale, quiero!', '¡Quiero, cómo no!'],
-  'No quiero': ['No quiero.', 'No, no quiero.'],
-  'Me voy al mazo': ['Me voy al mazo.', 'Bueno, me voy al mazo.'],
+}
+
+/** What people say at the table for each call. Changing one needs its recording: npm run voices. */
+export const PHRASES: Record<Variant, Record<CallName, string[]>> = {
+  argentino: {
+    ...SHARED,
+    Truco: ['¡Truco, che!', '¡Truco, papá!'],
+    Retruco: ['¡Mirá vos! ¡Quiero retruco!', '¡Quiero, y retruco!'],
+    Envido: ['¡Envido, maestro!', '¡Te canto envido!'],
+    'Falta envido': ['¡Falta envido!', '¡Falta envido, y que sea lo que Dios quiera!'],
+    Quiero: ['¡Dale, quiero!', '¡Quiero, cómo no!'],
+    'No quiero': ['No quiero.', 'No, che, no quiero.'],
+    'Me voy al mazo': ['Me voy al mazo, nomás.'],
+  },
+  uruguayo: {
+    ...SHARED,
+    Truco: ['¡Truco, bo!', "¡Vamo' arriba, truco!"],
+    Retruco: ['¡Ta, quiero! ¡Y retruco!', '¡Quiero, y retruco!'],
+    Envido: ['¡Bo, envido!', '¡Te canto envido!'],
+    'Falta envido': ['¡Falta envido!', '¡Falta envido, y a llorar al cuartito!'],
+    Quiero: ['¡Ta, quiero!', '¡Quiero!'],
+    'No quiero': ['No quiero.', 'No quiero, bo.'],
+    'Me voy al mazo': ['Ta, me voy al mazo.'],
+  },
 }
 
 /** The envido goes before a truco nobody has answered yet. */
@@ -29,7 +47,7 @@ const VALUES = [...range(0, 7), ...range(20, 47)]
 
 /** Everything that has a recording. */
 export const RECORDED = [
-  ...Object.values(PHRASES).flat(),
+  ...new Set(Object.values(PHRASES).flatMap((calls) => Object.values(calls).flat())),
   ENVIDO_FIRST,
   GOOD,
   ...VALUES.flatMap((value) => [iHave(value), areBetter(value)]),

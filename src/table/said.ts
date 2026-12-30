@@ -11,13 +11,13 @@ export interface Said {
 const anyOf = (phrases: string[]) => phrases[Math.floor(Math.random() * phrases.length)]
 
 /** What has just been said, in order. */
-export function whatWasSaid({ events, hand }: TableView): Said[] {
+export function whatWasSaid({ config, events, hand }: TableView): Said[] {
   let best: number | null = null
   return events.flatMap((event): Said[] => {
     if (event.type === 'action' && event.action.type !== 'card') {
       const { seat, action } = event
       const isFirst = action.type === 'envido' && hand.truco !== null && hand.envido?.calls.length === 1
-      return [{ seat, phrase: isFirst ? ENVIDO_FIRST : anyOf(PHRASES[madeCall(action, hand)]) }]
+      return [{ seat, phrase: isFirst ? ENVIDO_FIRST : anyOf(PHRASES[config.variant][madeCall(action, hand)]) }]
     }
     if (event.type !== 'declare') return []
     const { seat, value } = event

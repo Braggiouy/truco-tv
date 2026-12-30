@@ -8,6 +8,7 @@ import { MatchEnd } from '../table/MatchEnd'
 import { Scene } from '../table/Scene'
 import { Table } from '../table/Table'
 import { musicSwitchName, useMusic, type Music } from '../table/useMusic'
+import { useVoice } from '../table/useVoice'
 
 const STORAGE_KEY = 'truco-room'
 
@@ -42,6 +43,7 @@ function Room({ code, onMissing }: { code: string; onMissing: () => void }) {
   const [isLeaving, setIsLeaving] = useState(false)
   const isReady = room !== null
   const music = useMusic(room?.config.variant)
+  const voice = useVoice()
 
   useBackKey(useCallback(() => (isReady ? setIsLeaving((isLeaving) => !isLeaving) : exitApp()), [isReady]))
 
@@ -56,7 +58,7 @@ function Room({ code, onMissing }: { code: string; onMissing: () => void }) {
   const exitDialog = isLeaving && <ExitDialog isPlaying={isPlaying} music={music} onStay={() => setIsLeaving(false)} />
 
   if (!match) {
-    if (!exitDialog) return <Lobby code={code} room={room} send={send} music={music} />
+    if (!exitDialog) return <Lobby code={code} room={room} send={send} music={music} voice={voice} />
     return (
       <main>
         <Scene variant={config.variant} dimmed />
@@ -67,7 +69,7 @@ function Room({ code, onMissing }: { code: string; onMissing: () => void }) {
   const players = room.players.map((player) => player!)
   return (
     <main>
-      <Table players={players} match={match}>
+      <Table players={players} match={match} voice={voice.name}>
         {exitDialog}
         {!exitDialog && match.winner !== null && (
           <MatchEnd
