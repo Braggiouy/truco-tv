@@ -1,8 +1,11 @@
 import { usesFlor, VARIANTS, type MatchConfig, type Variant } from '../engine/rules'
 import type { MenuKit } from './button'
 import type { Music } from './useMusic'
+import { VOICES, type Voice, type VoiceName } from './useVoice'
 
 const VARIANT_NAMES: Record<Variant, string> = { uruguayo: 'Uruguayo', argentino: 'Argentino' }
+
+const VOICE_NAMES: Record<VoiceName, string> = { hombre: 'Hombre', mujer: 'Mujer' }
 
 const FORMATS = {
   '1v1': { name: '1 contra 1', players: 2, bot: false },
@@ -18,12 +21,13 @@ interface Props {
   config: MatchConfig
   onChange: (config: MatchConfig) => void
   music: Music
+  voice: Voice
   kit: MenuKit
   /** Lets them choose between 1v1, 2v2 and the machine. */
   withPlayers?: boolean
 }
 
-export function RulesPicker({ config, onChange, music, kit, withPlayers = false }: Props) {
+export function RulesPicker({ config, onChange, music, voice, kit, withPlayers = false }: Props) {
   const { variant, players, target, bot } = config
   const { targets, allowsFlor } = VARIANTS[variant]
   const format: Format = bot ? 'bot' : players === 2 ? '1v1' : '2v2'
@@ -75,6 +79,14 @@ export function RulesPicker({ config, onChange, music, kit, withPlayers = false 
         selected={music.isOn}
         nameOf={(option) => (option ? 'Sí' : 'No')}
         onSelect={music.setIsOn}
+        kit={kit}
+      />
+      <Choice
+        label="Voces"
+        options={VOICES}
+        selected={voice.name}
+        nameOf={(option) => VOICE_NAMES[option]}
+        onSelect={voice.setName}
         kit={kit}
       />
     </div>

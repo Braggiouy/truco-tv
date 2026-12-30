@@ -1,5 +1,6 @@
 import { clipName } from './phrases'
 import type { Said } from './said'
+import type { VoiceName } from './useVoice'
 
 let context: AudioContext | null = null
 
@@ -48,9 +49,9 @@ export function playThrow() {
   playThud(context)
 }
 
-const CLIPS = import.meta.glob<string>('./voices/*.mp3', { eager: true, query: '?url', import: 'default' })
+const CLIPS = import.meta.glob<string>('./voices/*/*.mp3', { eager: true, query: '?url', import: 'default' })
 
-/** One recorded voice, higher or lower for each seat so you can tell the players apart. */
+/** The chosen voice, higher or lower for each seat so you can tell the players apart. */
 const PITCHES = [1, 0.86, 1.1, 0.93]
 const PAUSE = 0.12
 
@@ -59,11 +60,11 @@ let silentAt = 0
 let loading = Promise.resolve()
 
 /** Says it out loud, after whatever is still being said. */
-export function speak({ phrase, seat }: Said) {
+export function speak({ phrase, seat }: Said, voice: VoiceName) {
   const context = ready()
   loading = loading
     .then(async () => {
-      const file = await (await fetch(CLIPS[`./voices/${clipName(phrase)}.mp3`])).arrayBuffer()
+      const file = await (await fetch(CLIPS[`./voices/${voice}/${clipName(phrase)}.mp3`])).arrayBuffer()
       const buffer = await context.decodeAudioData(file)
       if (context.state !== 'running') return
       const playbackRate = PITCHES[seat]

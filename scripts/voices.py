@@ -1,72 +1,88 @@
 """
-Records every phrase of the table with an open Argentinian voice, into src/table/voices.
+Records every phrase of the table into src/table/voices/<voice>, talking like the person in a reference recording.
 
-    npm run voices -- <path to es_AR-daniela-high.onnx> [phrase…]
+    npm run voices -- <hombre|mujer> <reference.wav> [phrase…]
 
-Needs ffmpeg and `pip install piper-tts faster-whisper`. The voice doesn't say everything clearly every time,
-so it does several takes of each phrase and keeps the one a transcriber understands best.
+Phrases that already have a recording are skipped, unless they are named. The references are from
+https://www.openslr.org/61/: arm_08784_00465536463 (hombre) and arf_04766_01727635251 (mujer).
+Needs ffmpeg and `pip install chatterbox-tts faster-whisper "setuptools<81"`. Not every take is clear,
+so it does several of each phrase and keeps the one a transcriber understands best.
 """
 import difflib
 import io
 import json
+import os
+import re
 import subprocess
 import sys
-import wave
-from concurrent.futures import ThreadPoolExecutor
+import unicodedata
 
-import numpy as np
+import soundfile
+import torch
+from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 from faster_whisper import WhisperModel
-from piper import PiperVoice, SynthesisConfig
 
-FOLDER = 'src/table/voices'
 LIST_PHRASES = (
     "import { RECORDED, clipName } from './src/table/phrases.ts';"
     'console.log(JSON.stringify(RECORDED.map((phrase) => [phrase, clipName(phrase)])))'
 )
 CONTEXT = 'Partida de truco: envido, retruco, vale cuatro, flor, mazo.'
-# Length and variation of each take.
-TAKES = [(length, noise) for noise in (0.5, 0.667, 0.3) for length in (1.05, 1.2, 1.35)]
-TRIM = 'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.03'
+TAKES = 5
+CLEAR = 0.95
+TRIM = 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03'
 FILTERS = f'{TRIM},areverse,{TRIM},areverse,acompressor=threshold=-20dB:ratio=3:attack=5,loudnorm=I=-14:TP=-1.5'
 
-voice = PiperVoice.load(sys.argv[1])
-transcriber = WhisperModel('small', compute_type='int8', cpu_threads=2, num_workers=4)
+UNITS = 'cero uno dos tres cuatro cinco seis siete ocho nueve'.split()
+TWENTIES = 'veinte veintiuno veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete veintiocho veintinueve'.split()
+
+
+def in_words(match):
+    number = int(match[0])
+    if number < 10:
+        return UNITS[number]
+    if 20 <= number < 30:
+        return TWENTIES[number - 20]
+    tens = {3: 'treinta', 4: 'cuarenta'}.get(number // 10)
+    if not tens:
+        return match[0]
+    return f'{tens} y {UNITS[number % 10]}' if number % 10 else tens
+
+
+def spoken(text):
+    return re.sub(r'\d+', in_words, text)
 
 
 def sounds(text):
-    """Phonemes, so that "22" and "veintidós" are the same."""
-    return [phoneme for sentence in voice.phonemize(text) for phoneme in sentence if phoneme.isalpha()]
+    """Letters only, so that "22" and "veintidós" are the same."""
+    plain = unicodedata.normalize('NFD', spoken(text).lower())
+    return re.sub('[^a-z]', '', plain)
 
 
-def ffmpeg(data, *arguments):
-    return subprocess.run(
-        ['ffmpeg', '-y', '-loglevel', 'error', '-i', '-', *arguments], input=data, capture_output=True, check=True
-    ).stdout
-
-
-def do_take(phrase, length, noise):
-    take = io.BytesIO()
-    with wave.open(take, 'wb') as file:
-        voice.synthesize_wav(phrase, file, syn_config=SynthesisConfig(length_scale=length, noise_scale=noise))
-    samples = ffmpeg(take.getvalue(), '-af', 'apad=pad_dur=0.5', '-ar', '16000', '-ac', '1', '-f', 'f32le', '-')
-    segments, _ = transcriber.transcribe(np.frombuffer(samples, np.float32), language='es', initial_prompt=CONTEXT)
-    heard = ' '.join(segment.text.strip() for segment in segments)
-    clarity = difflib.SequenceMatcher(None, sounds(phrase), sounds(heard), autojunk=False).ratio()
-    return clarity, heard, take.getvalue()
-
-
-def record(phrase, name):
-    best = (-1, '', b'')
-    for length, noise in TAKES:
-        best = max(best, do_take(phrase, length, noise), key=lambda take: take[0])
-        if best[0] == 1:
+def record(phrase, file):
+    best = (-1, '', None)
+    for _ in range(TAKES):
+        samples = model.generate(spoken(phrase), language_id='es', exaggeration=0.7, cfg_weight=0.4)
+        take = io.BytesIO()
+        soundfile.write(take, samples.squeeze(0).cpu().numpy(), model.sr, format='WAV')
+        take.seek(0)
+        segments, _ = transcriber.transcribe(take, language='es', initial_prompt=CONTEXT)
+        heard = ' '.join(segment.text.strip() for segment in segments)
+        clarity = difflib.SequenceMatcher(None, sounds(phrase), sounds(heard), autojunk=False).ratio()
+        best = max(best, (clarity, heard, take.getvalue()), key=lambda one: one[0])
+        if clarity >= CLEAR:
             break
     clarity, heard, take = best
-    ffmpeg(take, '-af', FILTERS, '-ar', '24000', '-b:a', '48k', f'{FOLDER}/{name}.mp3')
+    command = ['ffmpeg', '-y', '-loglevel', 'error', '-i', '-', '-af', FILTERS, '-ar', '24000', '-b:a', '64k', '-f', 'mp3']
+    subprocess.run([*command, f'{file}.part'], input=take, check=True)
+    os.replace(f'{file}.part', file)
     print(f'{clarity:.2f}  {phrase}  →  {heard}', flush=True)
 
 
-phrases = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', LIST_PHRASES]))
-wanted = sys.argv[2:]
-with ThreadPoolExecutor(4) as studio:
-    list(studio.map(lambda one: record(*one), [one for one in phrases if not wanted or one[0] in wanted]))
+voice, reference, *wanted = sys.argv[1:]
+model = ChatterboxMultilingualTTS.from_pretrained('mps' if torch.backends.mps.is_available() else 'cpu')
+model.prepare_conditionals(reference, exaggeration=0.7)
+transcriber = WhisperModel('small', compute_type='int8')
+for phrase, name in json.loads(subprocess.check_output(['node', '--input-type=module', '-e', LIST_PHRASES])):
+    file = f'src/table/voices/{voice}/{name}.mp3'
+    if phrase in wanted or (not wanted and not os.path.exists(file)):
+        record(phrase, file)
